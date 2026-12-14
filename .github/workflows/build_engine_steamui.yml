@@ -13,17 +13,15 @@ jobs:
       matrix:
         include:
           # amd64 - 64-bit Windows (for the x64 packages of the client)
-          # i386  - 32-bit Windows; this build also runs on Windows XP (as the official 32-bit build of FWGS:
-          #         YY-Thunks, the C runtime linked in, subsystem 5.01), so it is for the x86 and the XP packages
           - os: windows-latest
             arch: amd64
-          - os: windows-2022 # the oldest image: the older compiler of the official 32-bit build
+          # i386 - 32-bit Windows; this build also runs on Windows XP
+          - os: windows-2022
             arch: i386
     runs-on: ${{ matrix.os }}
     env:
       # FWGS/xash3d-fwgs master, 9 December 2026. Keep in sync with adapt_xash3d_steamui.yml.
       ENGINE_REF: f31b8c3b0cb6290c666222348d8ff2b1ba2f6e26
-      # as in .github/workflows/c-cpp.yml of that engine version
       SDL_VERSION: 2.32.10
       FFMPEG_VERSION: '9.0'
       YY_THUNKS_VERSION: v1.2.1
@@ -46,8 +44,37 @@ jobs:
         with:
           repository: FWGS/xash3d-fwgs
           ref: ${{ env.ENGINE_REF }}
-          submodules: recursive
+          submodules: false
           path: xash
+
+      - name: Initialize upstream submodules (retry transient GitHub fetch failures)
+        working-directory: xash
+        run: |
+          set -e
+          for attempt in 1 2 3 4; do
+            echo "Submodule initialization attempt $attempt/4"
+            if git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 submodule update --init --recursive; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              sleep $((attempt * 15))
+            fi
+          done
+          echo "ERROR: unable to initialize upstream submodules after 4 attempts"
+          exit 1
+
+      - name: Add Git for Windows utilities to PATH (including unzip)
+        shell: pwsh
+        run: |
+          $gitExe = (Get-Command git.exe -ErrorAction Stop).Source
+          $gitRoot = Split-Path (Split-Path $gitExe -Parent) -Parent
+          $gitUsrBin = Join-Path $gitRoot "usr\bin"
+          $unzipExe = Join-Path $gitUsrBin "unzip.exe"
+          if (-not (Test-Path $unzipExe)) {
+            throw "Git for Windows unzip.exe was not found at $unzipExe"
+          }
+          "$gitUsrBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          Write-Host "Added $gitUsrBin to PATH"
 
       - name: Apply the patch (the console and the loading window of the menu, see the README)
         working-directory: xash
@@ -68,7 +95,6 @@ jobs:
             export PKG_CONFIG_PATH="$PWD/ffmpeg/lib/pkgconfig"
             EXTRA="$EXTRA --enable-ffmpeg --enable-ffmpeg-dlopen"
           fi
-          # as the official build, without the tests, the tools and the text menu
           ./waf.bat configure -s "SDL2_VC" -T release --enable-lto --enable-msvcdeps $EXTRA || { cat build/config.log; exit 1; }
           ./waf.bat build
           ./waf.bat install --destdir=../result
@@ -93,7 +119,6 @@ jobs:
           set -e
           test -f xash3d.exe || { echo "ERROR: xash3d.exe is missing"; exit 1; }
           test -f xash.dll || { echo "ERROR: xash.dll is missing"; exit 1; }
-          # the name the engine looks the menu up by: only the patched engine has it
           grep -a -q "GetSteamUIAPI" xash.dll || { echo "ERROR: xash.dll is not built with the patch"; exit 1; }
           echo "OK: the engine is built with the patch"
 
