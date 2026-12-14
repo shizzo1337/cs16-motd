@@ -1,8 +1,8 @@
 diff --git a/engine/client/cl_demo.c b/engine/client/cl_demo.c
-index e1c46ca..9e12c2f 100644
+index 8c7f9b11..5546e645 100644
 --- a/engine/client/cl_demo.c
 +++ b/engine/client/cl_demo.c
-@@ -1388,6 +1388,24 @@ void CL_Record_f( void )
+@@ -1382,6 +1382,24 @@ void CL_Record_f( void )
  		return;
  	}
  
@@ -28,7 +28,7 @@ index e1c46ca..9e12c2f 100644
  	{
  		Con_Printf( "Already recording.\n");
 diff --git a/engine/client/cl_main.c b/engine/client/cl_main.c
-index 39e4f9c..87b7fdb 100644
+index 86a19cf9..87d5a6e2 100644
 --- a/engine/client/cl_main.c
 +++ b/engine/client/cl_main.c
 @@ -333,6 +333,15 @@ static void CL_CheckClientState( void )
@@ -47,7 +47,7 @@ index 39e4f9c..87b7fdb 100644
  		CL_UpdateLogo();
  
  		SCR_MakeLevelShot();		// make levelshot if needs
-@@ -1426,6 +1435,7 @@ static void CL_CheckForResend( void )
+@@ -1423,6 +1432,7 @@ static void CL_CheckForResend( void )
  
  	if( res == NET_EAI_NONAME )
  	{
@@ -55,7 +55,7 @@ index 39e4f9c..87b7fdb 100644
  		CL_Disconnect();
  		return;
  	}
-@@ -1443,6 +1453,7 @@ static void CL_CheckForResend( void )
+@@ -1440,6 +1450,7 @@ static void CL_CheckForResend( void )
  		if( cls.bandwidth_test.retry >= CL_TEST_RETRIES )
  		{
  			Con_DPrintf( S_ERROR "%s: couldn't connect\n", __func__ );
@@ -63,7 +63,7 @@ index 39e4f9c..87b7fdb 100644
  			CL_Disconnect();
  			return;
  		}
-@@ -1455,6 +1466,7 @@ static void CL_CheckForResend( void )
+@@ -1452,6 +1463,7 @@ static void CL_CheckForResend( void )
  		if( cls.connect_retry >= CL_CONNECTION_RETRIES )
  		{
  			Con_DPrintf( S_ERROR "%s: couldn't connect\n", __func__ );
@@ -71,7 +71,7 @@ index 39e4f9c..87b7fdb 100644
  			CL_Disconnect();
  			return;
  		}
-@@ -1530,9 +1542,15 @@ static void CL_Connect_f( void )
+@@ -1527,9 +1539,15 @@ static void CL_Connect_f( void )
  	Con_Printf( "server %s\n", server );
  	CL_Disconnect();
  
@@ -90,7 +90,7 @@ index 39e4f9c..87b7fdb 100644
  
  	cls.state = ca_connecting;
  	cls.net_protocol = proto;
-@@ -1775,6 +1793,22 @@ This is also called on Host_Error, so it shouldn't cause any errors
+@@ -1772,6 +1790,22 @@ This is also called on Host_Error, so it shouldn't cause any errors
  */
  void CL_Disconnect( void )
  {
@@ -113,7 +113,7 @@ index 39e4f9c..87b7fdb 100644
  	if( cls.state == ca_disconnected )
  		return;
  
-@@ -1805,6 +1839,15 @@ void CL_Disconnect( void )
+@@ -1802,6 +1836,15 @@ void CL_Disconnect( void )
  	cls.signon = 0;
  	cls.net_protocol = PROTO_CURRENT;
  
@@ -129,7 +129,7 @@ index 39e4f9c..87b7fdb 100644
  	// back to menu in non-developer mode
  	if( host_developer.value || cls.key_dest == key_menu )
  		return;
-@@ -1812,6 +1855,21 @@ void CL_Disconnect( void )
+@@ -1809,6 +1852,21 @@ void CL_Disconnect( void )
  	UI_SetActiveMenu( true );
  }
  
@@ -151,7 +151,7 @@ index 39e4f9c..87b7fdb 100644
  void CL_Disconnect_f( void )
  {
  	if( Host_IsLocalClient( ))
-@@ -1931,6 +1989,9 @@ static void CL_Reconnect_f( void )
+@@ -1928,6 +1986,9 @@ static void CL_Reconnect_f( void )
  
  	if( cls.state == ca_connected )
  	{
@@ -161,7 +161,7 @@ index 39e4f9c..87b7fdb 100644
  		CL_Reconnect( false );
  		return;
  	}
-@@ -1949,6 +2010,9 @@ static void CL_Reconnect_f( void )
+@@ -1946,6 +2007,9 @@ static void CL_Reconnect_f( void )
  		cls.net_protocol = proto; // don't change protocol
  
  		Con_Printf( "reconnecting...\n" );
@@ -171,7 +171,7 @@ index 39e4f9c..87b7fdb 100644
  	}
  }
  
-@@ -1979,8 +2043,11 @@ static void CL_Retry_f( void )
+@@ -1976,8 +2040,11 @@ static void CL_Retry_f( void )
  	Con_Printf( "Commencing connection retry to %s\n", cls.servername );
  	CL_Disconnect();
  
@@ -185,7 +185,7 @@ index 39e4f9c..87b7fdb 100644
  
  	cls.state = ca_connecting;
  	cls.connect_time = MAX_HEARTBEAT; // CL_CheckForResend() will fire immediately
-@@ -2134,12 +2201,14 @@ static void CL_NetRequestComplete( net_request_t *nr, netadr_t from, const char
+@@ -2285,12 +2352,14 @@ static void CL_ServerQueryComplete( netadr_t from )
  static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolean legacy_format )
  {
  	static char	s[512+8];
@@ -202,7 +202,7 @@ index 39e4f9c..87b7fdb 100644
  	if( legacy_format )
  	{
  		int mod;
-@@ -2153,31 +2222,28 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
+@@ -2304,31 +2373,28 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
  		Q_strncpy( host, MSG_ReadString( msg ), sizeof( host ));
  		Q_strncpy( map, MSG_ReadString( msg ), sizeof( map ));
  		Q_strncpy( gamedir, MSG_ReadString( msg ), sizeof( gamedir ));
@@ -241,7 +241,7 @@ index 39e4f9c..87b7fdb 100644
  	}
  	else
  	{
-@@ -2185,14 +2251,15 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
+@@ -2336,14 +2402,15 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
  		Q_strncpy( host, MSG_ReadString( msg ), sizeof( host ));
  		Q_strncpy( map, MSG_ReadString( msg ), sizeof( map ));
  		Q_strncpy( gamedir, MSG_ReadString( msg ), sizeof( gamedir ));
@@ -260,7 +260,7 @@ index 39e4f9c..87b7fdb 100644
  		Q_strncpy( version, MSG_ReadString( msg ), sizeof( version ));
  	}
  
-@@ -2218,6 +2285,21 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
+@@ -2369,6 +2436,21 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
  	Info_SetValueForKey( s, "gamedir", gamedir, sizeof( s ));
  	Info_SetValueForKey( s, "password", password ? "1" : "0", sizeof( s ));
  
@@ -282,7 +282,7 @@ index 39e4f9c..87b7fdb 100644
  	// write host last so we can try to cut off too long hostnames
  	// TODO: value size limit for infostrings
  	int remaining = sizeof( s ) - Q_strlen( s ) - sizeof( "\\host\\" ) - 1;
-@@ -2249,6 +2331,8 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
+@@ -2401,6 +2483,8 @@ static void CL_ParseGoldSrcStatusMessage( netadr_t from, sizebuf_t *msg, qboolea
  	Info_SetValueForKeyf( s, "max", sizeof( s ), "%i", maxcl );
  	Info_SetValueForKey( s, "map", map, sizeof( s ));
  	Info_SetValueForKey( s, "hostname", host, sizeof( s ));
@@ -291,7 +291,7 @@ index 39e4f9c..87b7fdb 100644
  
  	CL_NetRequestComplete( nr, from, s );
  }
-@@ -2745,25 +2829,28 @@ static void CL_ErrorMsg( const char *c, const char *args, netadr_t from, sizebuf
+@@ -2879,25 +2963,28 @@ static void CL_ErrorMsg( const char *c, const char *args, netadr_t from, sizebuf
  	if( !CL_IsFromConnectingServer( from ))
  		return;
  
@@ -333,7 +333,7 @@ index 39e4f9c..87b7fdb 100644
  		Msg( "%s\n", formatted_msg );
  
  	// don't disconnect, errormsg is a FWGS extension and
-@@ -3142,6 +3229,7 @@ static void CL_ReadPackets( void )
+@@ -3276,6 +3363,7 @@ static void CL_ReadPackets( void )
  		if( host.realtime - cls.netchan.last_received > cl_timeout.value )
  		{
  			Con_Printf( "\nServer connection timed out.\n" );
@@ -341,7 +341,7 @@ index 39e4f9c..87b7fdb 100644
  			CL_Disconnect();
  			return;
  		}
-@@ -3493,6 +3581,7 @@ qboolean CL_PrecacheResources( void )
+@@ -3631,6 +3719,7 @@ qboolean CL_PrecacheResources( void )
  
  				if( FBitSet( pRes->ucFlags, RES_FATALIFMISSING ))
  				{
@@ -349,7 +349,7 @@ index 39e4f9c..87b7fdb 100644
  					CL_Disconnect_f();
  					return false;
  				}
-@@ -3503,12 +3592,30 @@ qboolean CL_PrecacheResources( void )
+@@ -3641,12 +3730,30 @@ qboolean CL_PrecacheResources( void )
  	if( cls.state != ca_active )
  		S_BeginRegistration();
  
@@ -380,7 +380,7 @@ index 39e4f9c..87b7fdb 100644
  		switch( pRes->type )
  		{
  		case t_sound:
-@@ -3530,6 +3637,7 @@ qboolean CL_PrecacheResources( void )
+@@ -3668,6 +3775,7 @@ qboolean CL_PrecacheResources( void )
  						if( FBitSet( pRes->ucFlags, RES_FATALIFMISSING ))
  						{
  							S_EndRegistration();
@@ -388,7 +388,7 @@ index 39e4f9c..87b7fdb 100644
  							CL_Disconnect_f();
  							return false;
  						}
-@@ -3559,6 +3667,7 @@ qboolean CL_PrecacheResources( void )
+@@ -3697,6 +3805,7 @@ qboolean CL_PrecacheResources( void )
  							if( FBitSet( pRes->ucFlags, RES_FATALIFMISSING ))
  							{
  								S_EndRegistration();
@@ -396,7 +396,7 @@ index 39e4f9c..87b7fdb 100644
  								CL_Disconnect_f();
  								return false;
  							}
-@@ -3894,6 +4003,121 @@ void Host_ClientBegin( void )
+@@ -4032,6 +4141,121 @@ void Host_ClientBegin( void )
  	SteamBroker_Frame();
  }
  
@@ -518,7 +518,7 @@ index 39e4f9c..87b7fdb 100644
  /*
  ==================
  Host_ClientFrame
-@@ -3926,6 +4150,9 @@ void Host_ClientFrame( void )
+@@ -4064,6 +4288,9 @@ void Host_ClientFrame( void )
  	// update voice
  	Voice_Idle( host.frametime );
  
@@ -529,7 +529,7 @@ index 39e4f9c..87b7fdb 100644
  	CL_EmitEntities ();
  
 diff --git a/engine/client/cl_scrn.c b/engine/client/cl_scrn.c
-index 602ee24..6de1615 100644
+index e03ab783..68e04dd7 100644
 --- a/engine/client/cl_scrn.c
 +++ b/engine/client/cl_scrn.c
 @@ -496,6 +496,28 @@ void SCR_BeginLoadingPlaque( qboolean is_background )
@@ -573,7 +573,7 @@ index 602ee24..6de1615 100644
  	case ca_cinematic:
  		SCR_DrawCinematic();
 diff --git a/engine/client/cl_view.c b/engine/client/cl_view.c
-index b428096..9b1a557 100644
+index 0f6bb95c..72dece1a 100644
 --- a/engine/client/cl_view.c
 +++ b/engine/client/cl_view.c
 @@ -335,8 +335,9 @@ qboolean V_PreRender( void )
@@ -610,7 +610,7 @@ index b428096..9b1a557 100644
  		SCR_TileClear();
  		CL_DrawHUD( CL_ACTIVE );
 diff --git a/engine/client/client.h b/engine/client/client.h
-index ecb69a1..8b35c03 100644
+index ad21505b..64f0bef9 100644
 --- a/engine/client/client.h
 +++ b/engine/client/client.h
 @@ -20,6 +20,7 @@ GNU General Public License for more details.
@@ -632,7 +632,7 @@ index ecb69a1..8b35c03 100644
  } gameui_static_t;
  
  typedef struct bandwidth_test_s
-@@ -551,6 +556,13 @@ typedef struct
+@@ -563,6 +568,13 @@ typedef struct
  	connstate_t	state;
  	qboolean		initialized;
  	qboolean		changelevel;		// during changelevel
@@ -646,7 +646,7 @@ index ecb69a1..8b35c03 100644
  	qboolean		changedemo;		// during changedemo
  	double		timestart;		// just for profiling
  
-@@ -798,6 +810,9 @@ void CL_UpdateFrameLerp( void );
+@@ -814,6 +826,9 @@ void CL_UpdateFrameLerp( void );
  int CL_IsDevOverviewMode( void );
  void CL_SignonReply( connprotocol_t proto );
  void CL_ClearState( void );
@@ -656,7 +656,7 @@ index ecb69a1..8b35c03 100644
  void CL_SetCheatState( qboolean multiplayer, qboolean allow_cheats );
  void CL_SendGoldSrcConnectPacket( netadr_t adr, int challenge, const void *ticket, size_t ticketlen );
  void CL_NotifyServerListResponse( void );
-@@ -1146,6 +1161,9 @@ void Con_CharEvent( int key );
+@@ -1163,6 +1178,9 @@ void Con_CharEvent( int key );
  void Key_Console( int key );
  void Key_Message( int key );
  void Con_FastClose( void );
@@ -666,7 +666,7 @@ index ecb69a1..8b35c03 100644
  void Con_Bottom( void );
  void Con_PageDown( int lines );
  void Con_PageUp( int lines );
-@@ -1204,6 +1222,12 @@ void UI_ConnectionProgress_Precache( void );
+@@ -1221,6 +1239,12 @@ void UI_ConnectionProgress_Precache( void );
  void UI_ConnectionProgress_Connect( const char *server );
  void UI_ConnectionProgress_ChangeLevel( void );
  void UI_ConnectionProgress_ParseServerInfo( const char *server );
@@ -680,7 +680,7 @@ index ecb69a1..8b35c03 100644
  
  //
 diff --git a/engine/client/console.c b/engine/client/console.c
-index c7b35c5..3b6dae4 100644
+index 8afd70bd..1ba2e622 100644
 --- a/engine/client/console.c
 +++ b/engine/client/console.c
 @@ -15,6 +15,7 @@ GNU General Public License for more details.
@@ -729,7 +729,7 @@ index c7b35c5..3b6dae4 100644
  	SCR_EndLoadingPlaque();
  
  	// show console only in game, from menu, or to close console
-@@ -982,6 +1007,9 @@ void Con_Print( const char *txt )
+@@ -980,6 +1005,9 @@ void Con_Print( const char *txt )
  		txt++;
  	}
  
@@ -739,7 +739,7 @@ index c7b35c5..3b6dae4 100644
  	for( ; *txt; txt++ )
  	{
  		if( cr_pending )
-@@ -2174,7 +2202,8 @@ void Con_DrawDebug( void )
+@@ -2172,7 +2200,8 @@ void Con_DrawDebug( void )
  {
  	static double	timeStart;
  
@@ -749,7 +749,7 @@ index c7b35c5..3b6dae4 100644
  	{
  		string dlstring;
  		int length;
-@@ -2202,6 +2231,96 @@ void Con_DrawDebug( void )
+@@ -2200,6 +2229,96 @@ void Con_DrawDebug( void )
  	}
  }
  
@@ -846,7 +846,7 @@ index c7b35c5..3b6dae4 100644
  /*
  ================
  Con_DrawNotify
-@@ -2241,7 +2360,29 @@ static void Con_DrawNotify( void )
+@@ -2239,7 +2358,29 @@ static void Con_DrawNotify( void )
  		if( clgame.dllFuncs.pfnChatInputPosition )
  			clgame.dllFuncs.pfnChatInputPosition( &x, &y );
  
@@ -876,7 +876,7 @@ index c7b35c5..3b6dae4 100644
  
  		Con_DrawStringLen( buf, &len, NULL );
  		Con_DrawString( x, y, buf, g_color_table[7] );
-@@ -2433,7 +2574,10 @@ void Con_DrawConsole( void )
+@@ -2431,7 +2572,10 @@ void Con_DrawConsole( void )
  
  	if( cls.state == ca_connecting || cls.state == ca_connected )
  	{
@@ -888,7 +888,7 @@ index c7b35c5..3b6dae4 100644
  		{
  			if( cls.key_dest != key_console && Con_BackgroundMapActive( ))
  				con.vislines = con.showlines = 0;
-@@ -2454,6 +2598,14 @@ void Con_DrawConsole( void )
+@@ -2452,6 +2596,14 @@ void Con_DrawConsole( void )
  	case ca_disconnected:
  		if( cls.key_dest != key_menu )
  		{
@@ -903,7 +903,7 @@ index c7b35c5..3b6dae4 100644
  			Con_DrawSolidConsole( refState.height );
  			Key_SetKeyDest( key_console );
  		}
-@@ -2911,3 +3063,186 @@ void Test_RunCon( void )
+@@ -2909,3 +3061,185 @@ void Test_RunCon( void )
  }
  
  #endif /* XASH_ENGINE_TESTS */
@@ -997,8 +997,7 @@ index c7b35c5..3b6dae4 100644
 +		if( !Q_stricmp( c->names[i], name ))
 +			return;
 +
-+	// sorted, the first "max" of them
-+	for( i = 0; i < c->count; i++ )
++	// sorted, the first "max" of them+	for( i = 0; i < c->count; i++ )
 +		if( Q_stricmp( name, c->names[i] ) < 0 )
 +			break;
 +
@@ -1091,7 +1090,7 @@ index c7b35c5..3b6dae4 100644
 +	return count;
 +}
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
-index 993304f..c96f44a 100644
+index 57b4dadf..5d89e02c 100644
 --- a/engine/client/dll_int/cl_gameui.c
 +++ b/engine/client/dll_int/cl_gameui.c
 @@ -275,6 +275,80 @@ void UI_ConnectionProgress_ChangeLevel( void )
@@ -1175,7 +1174,7 @@ index 993304f..c96f44a 100644
  void UI_ConnectionProgress_ParseServerInfo( const char *server )
  {
  	if( gameui.dllFuncs2.pfnConnectionProgress_ParseServerInfo )
-@@ -1440,6 +1514,20 @@ qboolean UI_LoadProgs( void )
+@@ -1451,6 +1525,20 @@ qboolean UI_LoadProgs( void )
  		}
  	}
  
@@ -1196,7 +1195,7 @@ index 993304f..c96f44a 100644
  	Cvar_FullSet( "host_gameuiloaded", "1", FCVAR_READ_ONLY );
  	Cmd_AddRestrictedCommand( "ui_allowconsole", UI_ToggleAllowConsole_f, "unlocks developer console" );
  
-@@ -1451,5 +1539,9 @@ qboolean UI_LoadProgs( void )
+@@ -1462,5 +1550,9 @@ qboolean UI_LoadProgs( void )
  	// initialize game
  	gameui.dllFuncs.pfnInit();
  
@@ -1207,7 +1206,7 @@ index 993304f..c96f44a 100644
  	return true;
  }
 diff --git a/engine/client/input/in_keys.c b/engine/client/input/in_keys.c
-index 82f733b..9e276fd 100644
+index 82f733b2..9e276fdd 100644
 --- a/engine/client/input/in_keys.c
 +++ b/engine/client/input/in_keys.c
 @@ -1095,6 +1095,9 @@ void CL_CharEvent( int key )
@@ -1221,10 +1220,10 @@ index 82f733b..9e276fd 100644
  	}
  }
 diff --git a/engine/client/parse/cl_parse.c b/engine/client/parse/cl_parse.c
-index 61de1f4..e3f143d 100644
+index 2aaa0547..c0dbab29 100644
 --- a/engine/client/parse/cl_parse.c
 +++ b/engine/client/parse/cl_parse.c
-@@ -792,6 +792,10 @@ static void CL_ParseServerData( sizebuf_t *msg, connprotocol_t proto )
+@@ -805,6 +805,10 @@ static void CL_ParseServerData( sizebuf_t *msg, connprotocol_t proto )
  	cls.timestart = Platform_DoubleTime();
  	cls.demowaiting = false;	// server is changed
  
@@ -1235,7 +1234,7 @@ index 61de1f4..e3f143d 100644
  	// wipe the client_t struct
  	if( !cls.changelevel && !cls.changedemo )
  		CL_ClearState ();
-@@ -929,8 +933,12 @@ static void CL_ParseServerData( sizebuf_t *msg, connprotocol_t proto )
+@@ -942,8 +946,12 @@ static void CL_ParseServerData( sizebuf_t *msg, connprotocol_t proto )
  		S_StopBackgroundTrack ();
  	}
  
@@ -1249,7 +1248,7 @@ index 61de1f4..e3f143d 100644
  	else if( !cls.demoplayback )
  		Key_SetKeyDest( key_menu );
  
-@@ -1677,6 +1685,10 @@ void CL_RegisterResources( sizebuf_t *msg, connprotocol_t proto )
+@@ -1693,6 +1701,10 @@ void CL_RegisterResources( sizebuf_t *msg, connprotocol_t proto )
  		return;
  	}
  
@@ -1260,7 +1259,7 @@ index 61de1f4..e3f143d 100644
  	if( !cls.demoplayback )
  		CL_SendConsistencyInfo( msg, proto );
  
-@@ -2590,6 +2602,10 @@ void CL_ParseServerMessage( sizebuf_t *msg )
+@@ -2614,6 +2626,10 @@ void CL_ParseServerMessage( sizebuf_t *msg )
  
  				Con_Printf( "Server changing, reconnecting\n" );
  
@@ -1272,7 +1271,7 @@ index 61de1f4..e3f143d 100644
  				{
  					SCR_BeginLoadingPlaque( cl.background );
 diff --git a/engine/client/parse/cl_parse_gs.c b/engine/client/parse/cl_parse_gs.c
-index 7103b84..2bdeb09 100644
+index 7103b84a..2bdeb092 100644
 --- a/engine/client/parse/cl_parse_gs.c
 +++ b/engine/client/parse/cl_parse_gs.c
 @@ -584,7 +584,10 @@ void CL_ParseGoldSrcServerMessage( sizebuf_t *msg )
@@ -1287,7 +1286,7 @@ index 7103b84..2bdeb09 100644
  			Host_AbortCurrentFrame ();
  			break;
 diff --git a/engine/client/parse/cl_qparse.c b/engine/client/parse/cl_qparse.c
-index 5d31504..57a9942 100644
+index 5d315042..57a9942b 100644
 --- a/engine/client/parse/cl_qparse.c
 +++ b/engine/client/parse/cl_qparse.c
 @@ -235,8 +235,12 @@ static void CL_ParseQuakeServerInfo( sizebuf_t *msg )
@@ -1305,7 +1304,7 @@ index 5d31504..57a9942 100644
  		Key_SetKeyDest( key_menu );
  
 diff --git a/engine/client/sound.h b/engine/client/sound.h
-index d14664e..4339429 100644
+index d14664ee..43394293 100644
 --- a/engine/client/sound.h
 +++ b/engine/client/sound.h
 @@ -56,6 +56,7 @@ extern convar_t s_lerping;
@@ -1317,7 +1316,7 @@ index d14664e..4339429 100644
  
  wavdata_t *S_LoadSound( sfx_t *sfx );
 diff --git a/engine/client/sound/s_load.c b/engine/client/sound/s_load.c
-index 25e1e88..d58d87d 100644
+index 25e1e885..d58d87d4 100644
 --- a/engine/client/sound/s_load.c
 +++ b/engine/client/sound/s_load.c
 @@ -134,6 +134,10 @@ wavdata_t *S_LoadSound( sfx_t *sfx )
@@ -1332,7 +1331,7 @@ index 25e1e88..d58d87d 100644
  
  	return sfx->cache;
 diff --git a/engine/client/sound/s_main.c b/engine/client/sound/s_main.c
-index 2cd7030..73315fa 100644
+index 2cd7030b..73315fa8 100644
 --- a/engine/client/sound/s_main.c
 +++ b/engine/client/sound/s_main.c
 @@ -56,6 +56,7 @@ CVAR_DEFINE_AUTO( snd_mute_losefocus, "1", FCVAR_ARCHIVE|FCVAR_FILTERABLE, "sile
@@ -1352,7 +1351,7 @@ index 2cd7030..73315fa 100644
  	if( Sys_CheckParm( "-nosound" ))
  	{
 diff --git a/engine/client/sound/voice.c b/engine/client/sound/voice.c
-index c44345d..88a41fa 100644
+index c44345d0..88a41fae 100644
 --- a/engine/client/sound/voice.c
 +++ b/engine/client/sound/voice.c
 @@ -31,6 +31,17 @@ static CVAR_DEFINE_AUTO( voice_transmit_scale, "1.0", FCVAR_PRIVILEGED | FCVAR_A
@@ -1491,7 +1490,7 @@ index c44345d..88a41fa 100644
  
  /*
 diff --git a/engine/client/voice.h b/engine/client/voice.h
-index 69e0ec2..bef4f26 100644
+index 69e0ec2d..bef4f261 100644
 --- a/engine/client/voice.h
 +++ b/engine/client/voice.h
 @@ -131,6 +131,8 @@ void Voice_Disconnect( void );
@@ -1504,7 +1503,7 @@ index 69e0ec2..bef4f26 100644
  
  #endif // VOICE_H
 diff --git a/engine/common/cmd.c b/engine/common/cmd.c
-index d640a99..f9d8ec0 100644
+index d640a991..f9d8ec06 100644
 --- a/engine/common/cmd.c
 +++ b/engine/common/cmd.c
 @@ -833,6 +833,11 @@ static qboolean Cmd_ShouldAllowCommand( cmd_t *cmd, qboolean isPrivileged )
@@ -1520,10 +1519,10 @@ index d640a99..f9d8ec0 100644
  	if( FBitSet( cmd->flags, CMD_PRIVILEGED ) || cmd->name[0] == '@' )
  		return false;
 diff --git a/engine/common/common.h b/engine/common/common.h
-index 8d471f1..3b2ed69 100644
+index 9ae622b7..b4b4816b 100644
 --- a/engine/common/common.h
 +++ b/engine/common/common.h
-@@ -150,6 +150,7 @@ extern convar_t	gl_vsync;
+@@ -143,6 +143,7 @@ extern convar_t	gl_vsync;
  extern convar_t	scr_loading;
  extern convar_t	scr_download;
  extern convar_t	cmd_scripting;
@@ -1532,7 +1531,7 @@ index 8d471f1..3b2ed69 100644
  extern convar_t	host_developer;
  extern convar_t	host_limitlocal;
 diff --git a/engine/common/cvar.c b/engine/common/cvar.c
-index 0084a31..485f872 100644
+index 4aa9ef7e..42a3ec19 100644
 --- a/engine/common/cvar.c
 +++ b/engine/common/cvar.c
 @@ -19,6 +19,7 @@ GNU General Public License for more details.
@@ -1543,7 +1542,7 @@ index 0084a31..485f872 100644
  CVAR_DEFINE_AUTO( cmd_scripting, "0", FCVAR_ARCHIVE|FCVAR_PRIVILEGED, "enable simple condition checking and variable operations" );
  
  typedef struct cvar_filter_quirks_s
-@@ -1277,6 +1278,7 @@ void Cvar_Init( void )
+@@ -1281,6 +1282,7 @@ void Cvar_Init( void )
  	cvar_vars = NULL;
  	cvar_active_filter_quirks = NULL;
  	Cvar_RegisterVariable( &cmd_scripting );
@@ -1552,7 +1551,7 @@ index 0084a31..485f872 100644
  	Cvar_RegisterVariable( &cl_filterstuffcmd );
  	Cmd_AddRestrictedCommand( "toggle", Cvar_Toggle_f, "toggles a console variable's values (use for more info)" );
 diff --git a/engine/common/host.c b/engine/common/host.c
-index 8b43cfc..ffa359a 100644
+index 42ae8050..623c0b5b 100644
 --- a/engine/common/host.c
 +++ b/engine/common/host.c
 @@ -122,6 +122,25 @@ static void Host_MakeVersionString( char *out, size_t len )
@@ -1581,7 +1580,7 @@ index 8b43cfc..ffa359a 100644
  static void Host_PrintUsage( const char *exename )
  {
  	string version_str;
-@@ -1131,6 +1150,7 @@ static void Host_InitCommon( int argc, char **argv, const char *progname, qboole
+@@ -1137,6 +1156,7 @@ static void Host_InitCommon( int argc, char **argv, const char *progname, qboole
  	host.bugcomp = Host_CheckBugcomp();
  
  	Cmd_AddCommand( "memlist", Mem_Stats_f, "prints memory pool information" );
@@ -1590,7 +1589,7 @@ index 8b43cfc..ffa359a 100644
  #if !XASH_DEDICATED
  	Cmd_AddRestrictedCommand( "host_writeconfig", Host_WriteConfig, "save current configuration" );
 diff --git a/engine/common/http/net_http_xash.c b/engine/common/http/net_http_xash.c
-index 2f26bd9..b19368f 100644
+index 2f26bd93..b19368f1 100644
 --- a/engine/common/http/net_http_xash.c
 +++ b/engine/common/http/net_http_xash.c
 @@ -1279,6 +1279,28 @@ void HTTP_Run( void )
@@ -1623,7 +1622,7 @@ index 2f26bd9..b19368f 100644
  ===================
  HTTP_AddDownload
 diff --git a/engine/common/net_ws.h b/engine/common/net_ws.h
-index d7cbec4..a70911d 100644
+index d7cbec47..a70911d1 100644
 --- a/engine/common/net_ws.h
 +++ b/engine/common/net_ws.h
 @@ -97,6 +97,7 @@ void HTTP_AddDownload( const char *path, int size, qboolean process, resource_t
@@ -1635,10 +1634,10 @@ index d7cbec4..a70911d 100644
  void HTTP_Run( void );
  
 diff --git a/engine/platform/platform.h b/engine/platform/platform.h
-index 4b1e40c..f0880aa 100644
+index 204418f7..9b148f5a 100644
 --- a/engine/platform/platform.h
 +++ b/engine/platform/platform.h
-@@ -138,8 +138,21 @@ void Wcon_ShowConsole( qboolean show );
+@@ -136,8 +136,21 @@ void Wcon_ShowConsole( qboolean show );
  void Wcon_DisableInput( void );
  char *Wcon_Input( void );
  void Wcon_WinPrint( const char *pMsg );
@@ -1661,7 +1660,7 @@ index 4b1e40c..f0880aa 100644
  static inline double Platform_GetCPUTime( void )
  {
 diff --git a/engine/platform/sdl2/host_sdl2.c b/engine/platform/sdl2/host_sdl2.c
-index 1b7054d..dec72db 100644
+index 1b7054d9..dec72dba 100644
 --- a/engine/platform/sdl2/host_sdl2.c
 +++ b/engine/platform/sdl2/host_sdl2.c
 @@ -57,7 +57,10 @@ static void SDLash_KeyEvent( SDL_KeyboardEvent key )
@@ -1677,7 +1676,7 @@ index 1b7054d..dec72db 100644
  		// ignore printable keys, they are coming through SDL_TEXTINPUT
  		// printable keys have keycode equal to their Unicode value, others have SDLK_SCANCODE_MASK set
 diff --git a/engine/platform/sdl3/host_sdl3.c b/engine/platform/sdl3/host_sdl3.c
-index 063e9f1..3bc3b21 100644
+index 063e9f12..3bc3b212 100644
 --- a/engine/platform/sdl3/host_sdl3.c
 +++ b/engine/platform/sdl3/host_sdl3.c
 @@ -68,7 +68,10 @@ static void SDLash_KeyEvent( const SDL_KeyboardEvent *key )
@@ -1693,7 +1692,7 @@ index 063e9f1..3bc3b21 100644
  		// ignore printable keys, they are coming through SDL_EVENT_TEXT_INPUT
  		// printable keys have keycode equal to their Unicode value, others have SDLK_SCANCODE_MASK set
 diff --git a/engine/platform/win32/sys_win.c b/engine/platform/win32/sys_win.c
-index 26f8fbb..9ffc303 100644
+index 26f8fbb5..9ffc3035 100644
 --- a/engine/platform/win32/sys_win.c
 +++ b/engine/platform/win32/sys_win.c
 @@ -137,3 +137,23 @@ void Platform_MessageBox( const char *title, const char *message, qboolean paren
@@ -1722,7 +1721,7 @@ index 26f8fbb..9ffc303 100644
 +}
 diff --git a/engine/steamui_int.h b/engine/steamui_int.h
 new file mode 100644
-index 0000000..a39a0b2
+index 00000000..a39a0b2d
 --- /dev/null
 +++ b/engine/steamui_int.h
 @@ -0,0 +1,92 @@
