@@ -63,18 +63,18 @@ jobs:
           echo "ERROR: unable to initialize upstream submodules after 4 attempts"
           exit 1
 
-      - name: Add Git for Windows utilities to PATH (including unzip)
+      - name: Install unzip for the dependency script
         shell: pwsh
         run: |
-          $gitExe = (Get-Command git.exe -ErrorAction Stop).Source
-          $gitRoot = Split-Path (Split-Path $gitExe -Parent) -Parent
-          $gitUsrBin = Join-Path $gitRoot "usr\bin"
-          $unzipExe = Join-Path $gitUsrBin "unzip.exe"
-          if (-not (Test-Path $unzipExe)) {
-            throw "Git for Windows unzip.exe was not found at $unzipExe"
+          choco install unzip -y --no-progress
+          $unzip = Get-Command unzip.exe -ErrorAction SilentlyContinue
+          if (-not $unzip) {
+            $unzip = Get-Command unzip -ErrorAction SilentlyContinue
           }
-          "$gitUsrBin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          Write-Host "Added $gitUsrBin to PATH"
+          if (-not $unzip) {
+            throw "unzip was not installed or is not available on PATH"
+          }
+          Write-Host "unzip is available at $($unzip.Source)"
 
       - name: Apply the patch (the console and the loading window of the menu, see the README)
         working-directory: xash
