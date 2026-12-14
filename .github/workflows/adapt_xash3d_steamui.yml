@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           repository: FWGS/xash3d-fwgs
-          ref: cdcb29aa86a5ab16154622e862dd05c62b7561fc
+          ref: f31b8c3b0cb6290c666222348d8ff2b1ba2f6e26
           fetch-depth: 0
           submodules: recursive
           path: xash
