@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   adapt:
@@ -73,6 +73,22 @@ jobs:
             echo "success=false" >> "$GITHUB_OUTPUT"
           fi
           exit 0
+
+      - name: Commit verified adapted patch to the adaptation branch
+        if: steps.adapt.outputs.success == 'true'
+        shell: bash
+        run: |
+          cd "${GITHUB_WORKSPACE}/patch-repo"
+          cp "${GITHUB_WORKSPACE}/result/xash3d_steamui.patch" xash3d_steamui.patch
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xash3d_steamui.patch
+          if git diff --cached --quiet; then
+            echo "Adapted patch is already up to date."
+          else
+            git commit -m "Update Xash3D SteamUI patch for upstream f31b8c3 [skip ci]"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
 
       - name: Upload adapted patch and diagnostics
         if: always()
