@@ -21,9 +21,8 @@ jobs:
             arch: i386
     runs-on: ${{ matrix.os }}
     env:
-      # the engine version this patch is made for (FWGS "continuous" of 10 November 2026). For another version change
-      # ENGINE_REF and check that the patch still applies (the step "Apply the patch" fails otherwise).
-      ENGINE_REF: cdcb29aa86a5ab16154622e862dd05c62b7561fc
+      # FWGS/xash3d-fwgs master, 9 December 2026. Keep in sync with adapt_xash3d_steamui.yml.
+      ENGINE_REF: f31b8c3b0cb6290c666222348d8ff2b1ba2f6e26
       # as in .github/workflows/c-cpp.yml of that engine version
       SDL_VERSION: 2.32.10
       FFMPEG_VERSION: '9.0'
