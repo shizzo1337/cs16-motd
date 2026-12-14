@@ -10,12 +10,10 @@ jobs:
       # The client version these patches are made for. When you move to another client version change BOTH
       # values below and the label "<number>-CEF" in cl_dll/hud.cpp inside the patch (see the README).
       # The check at the end of the build fails if the built client does not have the label "<CLIENT_BUILD>-CEF".
-      # 0d74967 (16 November 2026) is build 4035 for these patches (its chat change, each message a console line and
-      # no talk sound, was in these patches and is in the client now; f8ecf49 before it; after 8ae1ebe: the scoreboard fix, which was in
-      # these patches, is in the client now; the bots and the server code updated). 8ae1ebe fixed the HUD menus of server plugins
-      # (text cut at 320 pixels, "\\R" alignment); the menu is FWGS/mainui_cpp a5bb833.
+      # Upstream FWGS/cs16-client master, 7 December 2026. The CEF marker remains 4035-CEF;
+      # it is a patch identifier checked in the built binary, not the upstream runtime build number.
       CLIENT_BUILD: "4035"
-      CLIENT_REF: 0d74967c8ee211d9b77edbbd02ff8537f1d80fd1
+      CLIENT_REF: 78601ea8d93a2a5feac06d7c39620456d212b393
       # The CEF version the client is built with. If the CDN does not have exactly this version, the newest
       # stable build of the same major version (147.x) is taken; another major version is never taken.
       # The archive is always checked by its SHA-1 from the index of the CDN.
