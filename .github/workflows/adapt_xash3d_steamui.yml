@@ -1,4 +1,4 @@
-name: Adapt Xash3D SteamUI patch to upstream master
+name: Adapt and commit Xash3D SteamUI patch to upstream master
 
 on:
   push:
