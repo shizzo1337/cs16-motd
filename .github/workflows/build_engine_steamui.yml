@@ -108,13 +108,13 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force .diag | Out-Null
           $source = "engine/client/console.c"
-          Write-Host "=== Actual patched source: $source (lines 3138-3172) ==="
+          Write-Host "=== Actual patched source: $source (lines 3138-3220) ==="
           $lines = Get-Content $source
           $start = [Math]::Max(1, 3138)
-          $end = [Math]::Min($lines.Length, 3172)
+          $end = [Math]::Min($lines.Length, 3220)
           for ($i = $start; $i -le $end; $i++) { "{0,5}: {1}" -f $i, $lines[$i - 1] }
           @'
-          import json, os, re, subprocess, sys
+          import json, subprocess, sys
           from pathlib import Path
           root = Path.cwd()
           db = root / "build" / "compile_commands.json"
@@ -130,27 +130,29 @@ jobs:
               sys.exit(0)
           entry = matches[0]
           cwd = Path(entry.get("directory", str(root)))
-          cmd = entry.get("command")
-          if not cmd and entry.get("arguments"):
-              import subprocess
-              cmd = subprocess.list2cmdline(entry["arguments"])
+          args = entry.get("arguments")
+          if not args:
+              print("DIAG: compile_commands entry has no arguments array", flush=True)
+              print(json.dumps(entry, indent=2), flush=True)
+              sys.exit(0)
+          args = list(args)
+          (out / "console_compile_command.txt").write_text(subprocess.list2cmdline(args), encoding="utf-8")
           print("=== compile_commands entry ===", flush=True)
           print(json.dumps(entry, indent=2), flush=True)
-          if not cmd:
-              print("DIAG: entry has no command/arguments", flush=True)
-              sys.exit(0)
-          (out / "console_compile_command.txt").write_text(cmd, encoding="utf-8")
-          # Reuse the exact compiler, defines, include paths and options; only switch
-          # from object compilation to MSVC preprocessing and direct output to .i.
-          pp = re.sub(r'(?i)(?<!\S)/c(?=\s|$)', '/P', cmd)
-          pp = re.sub(r'(?i)\s+/Fo(?:"[^"]*"|\S+)', '', pp)
-          pp = re.sub(r'(?i)\s+/Fd(?:"[^"]*"|\S+)', '', pp)
+          # argv + shell=False is essential: /DALLOCA_H=<malloc.h> must not
+          # be interpreted as shell input redirection.
+          filtered = []
+          for arg in args:
+              low = arg.lower()
+              if low == "/c" or low.startswith("/fo") or low.startswith("/fd"):
+                  continue
+              filtered.append(arg)
           ppfile = (out / "console.i").resolve()
-          pp += ' /Fi"' + str(ppfile) + '"'
-          print("=== MSVC preprocessing command ===", flush=True)
-          print(pp, flush=True)
+          filtered.extend(["/P", "/Fi" + str(ppfile)])
+          print("=== MSVC preprocessing argv ===", flush=True)
+          print(json.dumps(filtered, indent=2), flush=True)
           try:
-              result = subprocess.run(pp, cwd=str(cwd), shell=True, text=True,
+              result = subprocess.run(filtered, cwd=str(cwd), shell=False, text=True,
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
               (out / "preprocess.log").write_text(result.stdout or "", encoding="utf-8", errors="replace")
               print(result.stdout or "(no compiler output)", flush=True)
@@ -158,13 +160,13 @@ jobs:
           except Exception as exc:
               print("Preprocessor invocation exception:", repr(exc), flush=True)
           if ppfile.exists():
-              text = ppfile.read_text(encoding="utf-8", errors="replace").splitlines()
-              print("=== Preprocessed output around generated line 3156 (if applicable) ===", flush=True)
-              for i, line in enumerate(text[:], 1):
-                  if i <= 80 or "break;" in line or "console.c" in line:
-                      if i <= 80: print(f"{i:7}: {line}", flush=True)
-              print("Preprocessed file:", ppfile, "lines:", len(text), flush=True)
-              (out / "console_preprocessed_excerpt.txt").write_text("\n".join(text[:250]) + "\n", encoding="utf-8")
+              pp_lines = ppfile.read_text(encoding="utf-8", errors="replace").splitlines()
+              (out / "console_preprocessed.txt").write_text("\n".join(pp_lines) + "\n", encoding="utf-8")
+              print("=== Preprocessed lines associated with console.c ===", flush=True)
+              for i, line in enumerate(pp_lines, 1):
+                  if "console.c" in line or i <= 80:
+                      print(f"{i:7}: {line}", flush=True)
+              print("Preprocessed file:", ppfile, "lines:", len(pp_lines), flush=True)
           else:
               print("DIAG: preprocessed .i file was not produced", flush=True)
           '@ | Set-Content -Encoding utf8 .diag/diagnose.py
