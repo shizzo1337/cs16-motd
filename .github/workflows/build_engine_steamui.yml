@@ -97,6 +97,10 @@ jobs:
           fi
           ./waf.bat configure -s "SDL2_VC" -T release --enable-lto --enable-msvcdeps $EXTRA || { cat build/config.log; exit 1; }
 
+      - name: Build
+        working-directory: xash
+        run: ./waf.bat build
+
       - name: Diagnose console.c MSVC preprocessing input
         if: always()
         working-directory: xash
@@ -166,16 +170,13 @@ jobs:
           '@ | Set-Content -Encoding utf8 .diag/diagnose.py
           python .diag/diagnose.py
 
-      - name: Build
-        working-directory: xash
-        run: ./waf.bat build
-
       - name: Upload console.c diagnostics
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: console-c-diagnostics-${{ matrix.arch }}
           path: xash/.diag/
+          include-hidden-files: true
           if-no-files-found: warn
 
       - name: Install engine
