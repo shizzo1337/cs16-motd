@@ -48,7 +48,7 @@ jobs:
 
       - name: Apply MainUI console input patch
         working-directory: cs16/3rdparty/mainui_cpp
-        run: git apply --ignore-whitespace --whitespace=nowarn ../../../../mypatch/mainui_console_keydest.patch
+        run: git apply --ignore-whitespace --whitespace=nowarn ../../../mypatch/mainui_console_keydest.patch
 
       - name: Apply the Steam main menu patch (only if cs16_steam_gamemenu.patch is in this repository)
         working-directory: cs16
