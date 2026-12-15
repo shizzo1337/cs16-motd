@@ -1,0 +1,86 @@
+name: Generate console input patches
+
+on:
+  push:
+    branches:
+      - automation/xash3d-steamui-master-adaptation
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout patch repository
+        uses: actions/checkout@v5
+        with:
+          path: patch-repo
+
+      - name: Checkout pinned Xash3D upstream
+        uses: actions/checkout@v5
+        with:
+          repository: FWGS/xash3d-fwgs
+          ref: f31b8c3b0cb6290c666222348d8ff2b1ba2f6e26
+          fetch-depth: 0
+          path: xash-base
+
+      - name: Checkout console callback changes
+        uses: actions/checkout@v5
+        with:
+          repository: shizzo1337/xash3d-fwgs
+          ref: automation/console-keydest-preservation
+          fetch-depth: 0
+          path: xash-change
+
+      - name: Checkout pinned MainUI upstream
+        uses: actions/checkout@v5
+        with:
+          repository: FWGS/mainui_cpp
+          ref: a247761a9c5bbedb6a274ef69c8803bef38d71b9
+          fetch-depth: 0
+          path: mainui-base
+
+      - name: Checkout MainUI callback changes
+        uses: actions/checkout@v5
+        with:
+          repository: shizzo1337/mainui_cpp
+          ref: automation/console-keydest-preservation
+          fetch-depth: 0
+          path: mainui-change
+
+      - name: Generate and verify complete delta patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          ENGINE_REF=f31b8c3b0cb6290c666222348d8ff2b1ba2f6e26
+          MAINUI_REF=a247761a9c5bbedb6a274ef69c8803bef38d71b9
+
+          git -C xash-change diff --binary "$ENGINE_REF" HEAD > patch-repo/console_keydest_xash.patch
+          git -C xash-base apply --check ../patch-repo/console_keydest_xash.patch
+
+          git -C mainui-change diff --binary "$MAINUI_REF" HEAD > patch-repo/mainui_console_keydest.patch
+          git -C mainui-base apply --check ../patch-repo/mainui_console_keydest.patch
+
+          test -s patch-repo/console_keydest_xash.patch
+          test -s patch-repo/mainui_console_keydest.patch
+          echo "Xash3D delta:"
+          wc -l patch-repo/console_keydest_xash.patch
+          echo "MainUI delta:"
+          wc -l patch-repo/mainui_console_keydest.patch
+
+      - name: Commit verified delta patches
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd patch-repo
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add console_keydest_xash.patch mainui_console_keydest.patch
+          if git diff --cached --quiet; then
+            echo "Delta patches are already current."
+          else
+            git commit -m "Add verified console key destination patches"
+            git push origin HEAD:${GITHUB_REF_NAME}
+          fi
