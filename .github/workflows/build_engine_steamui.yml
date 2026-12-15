@@ -84,7 +84,103 @@ jobs:
         working-directory: xash
         run: GITHUB_WORKSPACE="$PWD" bash scripts/gha/deps_win32.sh
 
-      - name: Configure and build
+      - name: Configure
+        working-directory: xash
+        run: |
+          set -e
+          EXTRA=""
+          if [ "$GH_CPU_ARCH" = "amd64" ]; then EXTRA="-8"; fi
+          if [ -d ffmpeg ]; then
+            export PKGCONFIG="$PWD/pkgconf/bin/pkgconf.exe"
+            export PKG_CONFIG_PATH="$PWD/ffmpeg/lib/pkgconfig"
+            EXTRA="$EXTRA --enable-ffmpeg --enable-ffmpeg-dlopen"
+          fi
+          ./waf.bat configure -s "SDL2_VC" -T release --enable-lto --enable-msvcdeps $EXTRA || { cat build/config.log; exit 1; }
+
+      - name: Diagnose console.c MSVC preprocessing input
+        if: always()
+        working-directory: xash
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force .diag | Out-Null
+          $source = "engine/client/console.c"
+          Write-Host "=== Actual patched source: $source (lines 3138-3172) ==="
+          $lines = Get-Content $source
+          $start = [Math]::Max(1, 3138)
+          $end = [Math]::Min($lines.Length, 3172)
+          for ($i = $start; $i -le $end; $i++) { "{0,5}: {1}" -f $i, $lines[$i - 1] }
+          @'
+          import json, os, re, subprocess, sys
+          from pathlib import Path
+          root = Path.cwd()
+          db = root / "build" / "compile_commands.json"
+          out = root / ".diag"
+          out.mkdir(exist_ok=True)
+          if not db.exists():
+              print("DIAG: compile_commands.json not found", flush=True)
+              sys.exit(0)
+          entries = json.loads(db.read_text(encoding="utf-8-sig"))
+          matches = [e for e in entries if e.get("file", "").replace("\\", "/").lower().endswith("engine/client/console.c")]
+          if not matches:
+              print("DIAG: no console.c entry in compile_commands.json", flush=True)
+              sys.exit(0)
+          entry = matches[0]
+          cwd = Path(entry.get("directory", str(root)))
+          cmd = entry.get("command")
+          if not cmd and entry.get("arguments"):
+              import subprocess
+              cmd = subprocess.list2cmdline(entry["arguments"])
+          print("=== compile_commands entry ===", flush=True)
+          print(json.dumps(entry, indent=2), flush=True)
+          if not cmd:
+              print("DIAG: entry has no command/arguments", flush=True)
+              sys.exit(0)
+          (out / "console_compile_command.txt").write_text(cmd, encoding="utf-8")
+          # Reuse the exact compiler, defines, include paths and options; only switch
+          # from object compilation to MSVC preprocessing and direct output to .i.
+          pp = re.sub(r'(?i)(?<!\\S)/c(?=\\s|$)', '/P', cmd)
+          pp = re.sub(r'(?i)\\s+/Fo(?:"[^"]*"|\\S+)', '', pp)
+          pp = re.sub(r'(?i)\\s+/Fd(?:"[^"]*"|\\S+)', '', pp)
+          ppfile = (out / "console.i").resolve()
+          pp += ' /Fi"' + str(ppfile) + '"'
+          print("=== MSVC preprocessing command ===", flush=True)
+          print(pp, flush=True)
+          try:
+              result = subprocess.run(pp, cwd=str(cwd), shell=True, text=True,
+                                      stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+              (out / "preprocess.log").write_text(result.stdout or "", encoding="utf-8", errors="replace")
+              print(result.stdout or "(no compiler output)", flush=True)
+              print("Preprocessor exit code:", result.returncode, flush=True)
+          except Exception as exc:
+              print("Preprocessor invocation exception:", repr(exc), flush=True)
+          if ppfile.exists():
+              text = ppfile.read_text(encoding="utf-8", errors="replace").splitlines()
+              print("=== Preprocessed output around generated line 3156 (if applicable) ===", flush=True)
+              for i, line in enumerate(text[:], 1):
+                  if i <= 80 or "break;" in line or "console.c" in line:
+                      if i <= 80: print(f"{i:7}: {line}", flush=True)
+              print("Preprocessed file:", ppfile, "lines:", len(text), flush=True)
+              (out / "console_preprocessed_excerpt.txt").write_text("\\n".join(text[:250]) + "\\n", encoding="utf-8")
+          else:
+              print("DIAG: preprocessed .i file was not produced", flush=True)
+          '@ | Set-Content -Encoding utf8 .diag/diagnose.py
+          python .diag/diagnose.py
+
+      - name: Build
+        working-directory: xash
+        run: ./waf.bat build
+
+      - name: Upload console.c diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: console-c-diagnostics-${{ matrix.arch }}
+          path: xash/.diag/
+          if-no-files-found: warn
+
+      - name: Install engine
+        working-directory: xash
+        run: ./waf.bat install --destdir=../result
         working-directory: xash
         run: |
           set -e
