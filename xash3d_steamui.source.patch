@@ -617,7 +617,7 @@ index ecb69a1..8b35c03 100644
  #include "xash3d_mathlib.h"
  #include "cdll_int.h"
  #include "menu_int.h"
-+#include "steamui_int.h"
++#include "../steamui_int.h"
  #include "cl_entity.h"
  #include "mod_local.h"
  #include "pmove.h"
@@ -903,7 +903,7 @@ index c7b35c5..3b6dae4 100644
  			Con_DrawSolidConsole( refState.height );
  			Key_SetKeyDest( key_console );
  		}
-@@ -2911,3 +3063,186 @@ void Test_RunCon( void )
+@@ -2911,3 +3063,185 @@ void Test_RunCon( void )
  }
  
  #endif /* XASH_ENGINE_TESTS */
@@ -1089,7 +1089,6 @@ index c7b35c5..3b6dae4 100644
 +	count = c->count;
 +	Mem_Free( c );
 +	return count;
-+}
 +}
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
 index 993304f..c96f44a 100644
