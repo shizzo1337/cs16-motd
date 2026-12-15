@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - automation/xash3d-steamui-master-adaptation
+      - diagnostics/motd-mouse-input
   workflow_dispatch:
 
 permissions:
