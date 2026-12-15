@@ -1,0 +1,40 @@
+diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
+index 57b4dadf..70c8b8cf 100644
+--- a/engine/client/dll_int/cl_gameui.c
++++ b/engine/client/dll_int/cl_gameui.c
+@@ -1145,6 +1145,11 @@ static void GAME_EXPORT pfnGetGameDir( char *out )
+ }
+ 
+ // engine callbacks
++static int pfnIsConsoleActive( void )
++{
++	return cls.key_dest == key_console;
++}
++
+ static const ui_enginefuncs_t gEngfuncs =
+ {
+ 	pfnPIC_Load,
+@@ -1229,7 +1234,8 @@ static const ui_enginefuncs_t gEngfuncs =
+ 	pfnCompareFileTime,
+ 	VID_GetModeString,
+ 	(void*)COM_SaveFile,
+-	pfnDelete
++	pfnDelete,
++	pfnIsConsoleActive
+ };
+ 
+ static void pfnEnableTextInput( int enable )
+diff --git a/engine/menu_int.h b/engine/menu_int.h
+index 3e509ed4..3b0024a2 100644
+--- a/engine/menu_int.h
++++ b/engine/menu_int.h
+@@ -180,6 +180,9 @@ typedef struct ui_enginefuncs_s
+ 	const char *(*pfnGetModeString)( int vid_mode );
+ 	int	(*COM_SaveFile)( const char *filename, const void *data, int len );
+ 	int	(*COM_RemoveFile)( const char *filepath );
++
++	// returns non-zero when keyboard input is currently directed to the console
++	int	(*pfnIsConsoleActive)( void );
+ } ui_enginefuncs_t;
+ 
+ typedef struct

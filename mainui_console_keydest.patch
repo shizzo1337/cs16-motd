@@ -1,0 +1,45 @@
+diff --git a/WindowSystem.cpp b/WindowSystem.cpp
+index c7f5e06..0495f3b 100644
+--- a/WindowSystem.cpp
++++ b/WindowSystem.cpp
+@@ -255,7 +255,9 @@ void CWindowStack::Add( CMenuBaseWindow *menu )
+ 	{
+ 		uiStatic.firstDraw = true;
+ 
+-		EngFuncs::KEY_SetDest( KEY_MENU );
++		// Keep console text input active when opening an additional menu window.
++		if( !EngFuncs::IsConsoleActive() )
++			EngFuncs::KEY_SetDest( KEY_MENU );
+ 	}
+ }
+ 
+diff --git a/enginecallback_menu.h b/enginecallback_menu.h
+index 36326cf..d168bc4 100644
+--- a/enginecallback_menu.h
++++ b/enginecallback_menu.h
+@@ -334,6 +334,11 @@ public:
+ 		engfuncs.pfnSetKeyDest( dest );
+ 	}
+ 
++	static inline bool IsConsoleActive( void )
++	{
++		return engfuncs.pfnIsConsoleActive && engfuncs.pfnIsConsoleActive();
++	}
++
+ 	static inline const char *KeynumToString( int keynum )
+ 	{
+ 		return engfuncs.pfnKeynumToString( keynum );
+diff --git a/sdk_includes/engine/menu_int.h b/sdk_includes/engine/menu_int.h
+index 3e509ed..3b0024a 100644
+--- a/sdk_includes/engine/menu_int.h
++++ b/sdk_includes/engine/menu_int.h
+@@ -180,6 +180,9 @@ typedef struct ui_enginefuncs_s
+ 	const char *(*pfnGetModeString)( int vid_mode );
+ 	int	(*COM_SaveFile)( const char *filename, const void *data, int len );
+ 	int	(*COM_RemoveFile)( const char *filepath );
++
++	// returns non-zero when keyboard input is currently directed to the console
++	int	(*pfnIsConsoleActive)( void );
+ } ui_enginefuncs_t;
+ 
+ typedef struct
