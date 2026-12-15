@@ -40,4 +40,6 @@ Use the previously identified failing sequence:
 - `[motd-input] enqueue` but no `[cef-input] dispatch`: investigate the browser input queue/pump.
 - `[cef-input] dispatch` appears but the page does not react: investigate CEF focus, hit-testing, and page-side handling.
 
-Save the complete console log from before connecting until after the failed MOTD interaction. Do not apply a behavioral fix until the failing boundary is visible in the log.
+Save the complete console log from before connecting until after the failed MOTD interaction.
+
+The diagnostic engine patch is built separately from the SteamUI base patch and is included in the generated `xash3d_steamui.patch`. Do not apply a behavioral fix until the failing boundary is visible in the log.
