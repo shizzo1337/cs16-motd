@@ -794,7 +794,7 @@ index 0000000..dd8654f
 +	mouse.modifiers = flags;
 +	static unsigned int cef_input_events = 0;
 +	if( cef_input_events++ < 8 || cef_input_events % 100 == 0 )
-+		gEngfuncs.Con_Printf( "[cef-input] dispatch #%u type=%d pos=(%d,%d) button=%d wheel=(%d,%d) modifiers=%u\\n", cef_input_events, (int)event.type, event.x, event.y, event.button, event.delta_x, event.delta_y, flags );
++		gEngfuncs.Con_Printf( "[cef-input] dispatch #%u type=%d pos=(%d,%d) button=%d wheel=(%d,%d) modifiers=%u\n", cef_input_events, (int)event.type, event.x, event.y, event.button, event.delta_x, event.delta_y, flags );
 +
 +	switch( event.type )
 +	{
