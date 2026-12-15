@@ -46,6 +46,10 @@ jobs:
 
           git apply --3way --whitespace=nowarn "$PATCH" > "$RESULT/apply.stdout.txt" 2> "$RESULT/apply.stderr.txt"
           APPLY_RC=$?
+          if [ "$APPLY_RC" -eq 0 ]; then
+            git apply --3way --whitespace=nowarn "${GITHUB_WORKSPACE}/patch-repo/console_keydest_xash.patch" >> "$RESULT/apply.stdout.txt" 2>> "$RESULT/apply.stderr.txt"
+            APPLY_RC=$?
+          fi
           echo "git apply --3way exit code: $APPLY_RC" >> "$RESULT/adaptation-report.txt"
 
           git status --short > "$RESULT/git-status.txt"
