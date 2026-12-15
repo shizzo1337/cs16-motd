@@ -680,7 +680,7 @@ index ad21505b..9c6d4487 100644
  
  //
 diff --git a/engine/client/console.c b/engine/client/console.c
-index 8afd70bd..fed46ee0 100644
+index 8afd70bd..98e9d0bd 100644
 --- a/engine/client/console.c
 +++ b/engine/client/console.c
 @@ -15,6 +15,7 @@ GNU General Public License for more details.
@@ -903,7 +903,7 @@ index 8afd70bd..fed46ee0 100644
  			Con_DrawSolidConsole( refState.height );
  			Key_SetKeyDest( key_console );
  		}
-@@ -2909,3 +3061,185 @@ void Test_RunCon( void )
+@@ -2909,3 +3061,186 @@ void Test_RunCon( void )
  }
  
  #endif /* XASH_ENGINE_TESTS */
@@ -1089,6 +1089,7 @@ index 8afd70bd..fed46ee0 100644
 +	count = c->count;
 +	Mem_Free( c );
 +	return count;
++}
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
 index 57b4dadf..a158fabb 100644
 --- a/engine/client/dll_int/cl_gameui.c
