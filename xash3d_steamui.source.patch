@@ -1090,6 +1090,7 @@ index c7b35c5..3b6dae4 100644
 +	Mem_Free( c );
 +	return count;
 +}
++}
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
 index 993304f..c96f44a 100644
 --- a/engine/client/dll_int/cl_gameui.c
