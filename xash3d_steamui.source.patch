@@ -1818,12 +1818,11 @@ index 0000000..a39a0b2
 +#endif
 +
 +#endif // STEAMUI_INT_H
-
 diff --git a/engine/client/input/input.c b/engine/client/input/input.c
 index 712a86e..712a86e 100644
 --- a/engine/client/input/input.c
 +++ b/engine/client/input/input.c
-@@ -188,3 +188,6 @@ void IN_ToggleClientMouse( int newstate, int oldstate )
+@@ -189,3 +189,6 @@ void IN_ToggleClientMouse( int newstate, int oldstate )
  {
 +	if( m_grab_debug.value )
 +		Con_Printf( "[mouse-debug] key_dest %d -> %d (key_game=%d key_menu=%d key_console=%d)\\n",
@@ -1850,7 +1849,7 @@ index 712a86e..712a86e 100644
 +		}
 +	}
 +
-@@ -316,4 +335,7 @@ void IN_ActivateMouse( void )
+@@ -318,4 +337,7 @@ void IN_ActivateMouse( void )
  	if( !in_mouseinitialized )
  		return;
  
@@ -1858,7 +1857,7 @@ index 712a86e..712a86e 100644
 +		Con_Printf( "[mouse-debug] IN_ActivateMouse dest=%d state=%d visible=%d mouseactive(before)=%d\\n",
 +			cls.key_dest, cls.state, host.mouse_visible, in_mouseactive );
  	IN_CheckMouseState( true );
-@@ -334,4 +356,7 @@ void IN_DeactivateMouse( void )
+@@ -336,4 +358,7 @@ void IN_DeactivateMouse( void )
  	if( !in_mouseinitialized )
  		return;
  
@@ -1866,7 +1865,7 @@ index 712a86e..712a86e 100644
 +		Con_Printf( "[mouse-debug] IN_DeactivateMouse dest=%d state=%d visible=%d mouseactive(before)=%d\\n",
 +			cls.key_dest, cls.state, host.mouse_visible, in_mouseactive );
  	IN_CheckMouseState( false );
-@@ -352,3 +377,4 @@ static void IN_MouseMove( void )
+@@ -353,3 +378,4 @@ static void IN_MouseMove( void )
  {
  	static int oldx, oldy;
 +	static unsigned int mouse_move_events;
@@ -1902,4 +1901,3 @@ index 712a86e..712a86e 100644
 +		}
 +
  		if( cls.key_dest == key_game )
-
