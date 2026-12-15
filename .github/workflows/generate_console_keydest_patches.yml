@@ -1,4 +1,4 @@
-name: Generate console input patches
+name: Generate console input patches # serialized patch generation
 
 on:
   push:
