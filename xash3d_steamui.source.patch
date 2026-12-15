@@ -1818,6 +1818,7 @@ index 0000000..a39a0b2
 +#endif
 +
 +#endif // STEAMUI_INT_H
+
 diff --git a/engine/client/input/input.c b/engine/client/input/input.c
 index 712a86e..712a86e 100644
 --- a/engine/client/input/input.c
@@ -1865,7 +1866,27 @@ index 712a86e..712a86e 100644
 +		Con_Printf( "[mouse-debug] IN_DeactivateMouse dest=%d state=%d visible=%d mouseactive(before)=%d\\n",
 +			cls.key_dest, cls.state, host.mouse_visible, in_mouseactive );
  	IN_CheckMouseState( false );
-@@ -677,7 +696,15 @@ static void IN_Commands( void )
+@@ -352,3 +371,4 @@ static void IN_MouseMove( void )
+ {
+ 	static int oldx, oldy;
++	static unsigned int mouse_move_events;
+ 
+@@ -374,4 +394,7 @@ static void IN_MouseMove( void )
+ 	oldx = x;
+ 	oldy = y;
+ 
++	if( m_grab_debug.value && ( mouse_move_events++ < 8 || mouse_move_events % 100 == 0 ) )
++		Con_Printf( "[input-route] motion #%u pos=(%d,%d) key_dest=%d mouseactive=%d visible=%d\\n",
++			mouse_move_events, x, y, cls.key_dest, in_mouseactive, host.mouse_visible );
+ 	VGui_MouseMove( x, y );
+@@ -396,4 +419,6 @@ void IN_MouseEvent( int key, int down )
+ 	if( down )
+ 		SetBits( in_mstate, BIT( key ));
+ 	else ClearBits( in_mstate, BIT( key ));
++	if( m_grab_debug.value )
++		Con_Printf( "[input-route] button key=%d down=%d key_dest=%d mouseactive=%d state=%d\\n", key, down, cls.key_dest, in_mouseactive, cls.state );
+ 
+@@ -677,7 +702,15 @@ static void IN_Commands( void )
  	if( clgame.dllFuncs.pfnLookEvent )
  	{
  		float forward = 0, side = 0, pitch = 0, yaw = 0;
