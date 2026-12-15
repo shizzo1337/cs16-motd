@@ -1242,6 +1242,105 @@ index 82f733b2..9e276fdd 100644
  		UI_CharEvent( key );
  	}
  }
+diff --git a/engine/client/input/input.c b/engine/client/input/input.c
+index 712a86e1..ed293749 100644
+--- a/engine/client/input/input.c
++++ b/engine/client/input/input.c
+@@ -187,6 +187,9 @@ Called when key_dest is changed
+ */
+ void IN_ToggleClientMouse( int newstate, int oldstate )
+ {
++	if( m_grab_debug.value )
++		Con_Printf( "[mouse-debug] key_dest %d -> %d (key_game=%d key_menu=%d key_console=%d)\n",
++			oldstate, newstate, key_game, key_menu, key_console );
+ 	if( newstate == oldstate )
+ 		return;
+ 
+@@ -295,6 +298,22 @@ static void IN_CheckMouseState( qboolean active )
+ 	if( m_ignore.value )
+ 		active = false;
+ 
++	if( m_grab_debug.value )
++	{
++		static int last_active = -1, last_dest = -1, last_state = -1;
++		static int last_visible = -1, last_mouseactive = -1, last_raw = -1;
++		if( last_active != active || last_dest != cls.key_dest ||
++			last_state != cls.state || last_visible != host.mouse_visible ||
++			last_mouseactive != in_mouseactive || last_raw != use_raw_input )
++		{
++			Con_Printf( "[mouse-debug] check active=%d key_dest=%d key_game=%d state=%d ca_active=%d visible=%d mouseactive=%d raw=%d ignore=%g\n",
++				active, cls.key_dest, key_game, cls.state, ca_active,
++				host.mouse_visible, in_mouseactive, use_raw_input, m_ignore.value );
++			last_active = active; last_dest = cls.key_dest; last_state = cls.state;
++			last_visible = host.mouse_visible; last_mouseactive = in_mouseactive; last_raw = use_raw_input;
++		}
++	}
++
+ 	if( active && use_raw_input && !host.mouse_visible && cls.state == ca_active )
+ 		IN_SetRelativeMouseMode( true );
+ 	else
+@@ -318,6 +337,9 @@ void IN_ActivateMouse( void )
+ 	if( !in_mouseinitialized )
+ 		return;
+ 
++	if( m_grab_debug.value )
++		Con_Printf( "[mouse-debug] IN_ActivateMouse dest=%d state=%d visible=%d mouseactive(before)=%d\n",
++			cls.key_dest, cls.state, host.mouse_visible, in_mouseactive );
+ 	IN_CheckMouseState( true );
+ 	if( clgame.dllFuncs.IN_ActivateMouse )
+ 		clgame.dllFuncs.IN_ActivateMouse();
+@@ -336,6 +358,9 @@ void IN_DeactivateMouse( void )
+ 	if( !in_mouseinitialized )
+ 		return;
+ 
++	if( m_grab_debug.value )
++		Con_Printf( "[mouse-debug] IN_DeactivateMouse dest=%d state=%d visible=%d mouseactive(before)=%d\n",
++			cls.key_dest, cls.state, host.mouse_visible, in_mouseactive );
+ 	IN_CheckMouseState( false );
+ 	if( clgame.dllFuncs.IN_DeactivateMouse )
+ 		clgame.dllFuncs.IN_DeactivateMouse();
+@@ -352,6 +377,7 @@ IN_MouseMove
+ static void IN_MouseMove( void )
+ {
+ 	static int oldx, oldy;
++	static unsigned int mouse_move_events;
+ 
+ 	if( !in_mouseinitialized )
+ 		return;
+@@ -373,6 +399,9 @@ static void IN_MouseMove( void )
+ 
+ 	oldx = x;
+ 	oldy = y;
++	if( m_grab_debug.value && ( mouse_move_events++ < 8 || mouse_move_events % 100 == 0 ) )
++		Con_Printf( "[input-route] motion #%u pos=(%d,%d) key_dest=%d mouseactive=%d visible=%d\n",
++			mouse_move_events, x, y, cls.key_dest, in_mouseactive, host.mouse_visible );
+ 
+ 	VGui_MouseMove( x, y );
+ 
+@@ -396,6 +425,8 @@ void IN_MouseEvent( int key, int down )
+ 	if( down )
+ 		SetBits( in_mstate, BIT( key ));
+ 	else ClearBits( in_mstate, BIT( key ));
++	if( m_grab_debug.value )
++		Con_Printf( "[input-route] button key=%d down=%d key_dest=%d mouseactive=%d state=%d\n", key, down, cls.key_dest, in_mouseactive, cls.state );
+ 
+ 	// touch emulation overrides all input
+ 	if( Touch_WantVisibleCursor( ))
+@@ -679,6 +710,14 @@ static void IN_Commands( void )
+ 		float forward = 0, side = 0, pitch = 0, yaw = 0;
+ 
+ 		IN_CollectInput( &forward, &side, &pitch, &yaw, in_mouseinitialized && !m_ignore.value );
++		static int last_look_dest = -1;
++
++		if( m_grab_debug.value && last_look_dest != cls.key_dest )
++		{
++			Con_Printf( "[mouse-debug] pfnLookEvent dispatch=%d key_dest=%d key_game=%d\n",
++				cls.key_dest == key_game, cls.key_dest, key_game );
++			last_look_dest = cls.key_dest;
++		}
+ 
+ 		if( cls.key_dest == key_game )
+ 		{
 diff --git a/engine/client/parse/cl_parse.c b/engine/client/parse/cl_parse.c
 index 2aaa0547..c0dbab29 100644
 --- a/engine/client/parse/cl_parse.c
