@@ -1090,7 +1090,7 @@ index 8afd70bd..1ba2e622 100644
 +	return count;
 +}
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
-index 57b4dadf..5d89e02c 100644
+index 57b4dadf..a158fabb 100644
 --- a/engine/client/dll_int/cl_gameui.c
 +++ b/engine/client/dll_int/cl_gameui.c
 @@ -275,6 +275,80 @@ void UI_ConnectionProgress_ChangeLevel( void )
@@ -1174,7 +1174,29 @@ index 57b4dadf..5d89e02c 100644
  void UI_ConnectionProgress_ParseServerInfo( const char *server )
  {
  	if( gameui.dllFuncs2.pfnConnectionProgress_ParseServerInfo )
-@@ -1451,6 +1525,20 @@ qboolean UI_LoadProgs( void )
+@@ -1145,6 +1219,11 @@ static void GAME_EXPORT pfnGetGameDir( char *out )
+ }
+ 
+ // engine callbacks
++static int pfnIsConsoleActive( void )
++{
++	return cls.key_dest == key_console;
++}
++
+ static const ui_enginefuncs_t gEngfuncs =
+ {
+ 	pfnPIC_Load,
+@@ -1229,7 +1308,8 @@ static const ui_enginefuncs_t gEngfuncs =
+ 	pfnCompareFileTime,
+ 	VID_GetModeString,
+ 	(void*)COM_SaveFile,
+-	pfnDelete
++	pfnDelete,
++	pfnIsConsoleActive
+ };
+ 
+ static void pfnEnableTextInput( int enable )
+@@ -1451,6 +1531,20 @@ qboolean UI_LoadProgs( void )
  		}
  	}
  
@@ -1195,7 +1217,7 @@ index 57b4dadf..5d89e02c 100644
  	Cvar_FullSet( "host_gameuiloaded", "1", FCVAR_READ_ONLY );
  	Cmd_AddRestrictedCommand( "ui_allowconsole", UI_ToggleAllowConsole_f, "unlocks developer console" );
  
-@@ -1462,5 +1550,9 @@ qboolean UI_LoadProgs( void )
+@@ -1462,5 +1556,9 @@ qboolean UI_LoadProgs( void )
  	// initialize game
  	gameui.dllFuncs.pfnInit();
  
@@ -1633,6 +1655,20 @@ index d7cbec47..a70911d1 100644
  void HTTP_Init( void );
  void HTTP_Run( void );
  
+diff --git a/engine/menu_int.h b/engine/menu_int.h
+index 3e509ed4..3b0024a2 100644
+--- a/engine/menu_int.h
++++ b/engine/menu_int.h
+@@ -180,6 +180,9 @@ typedef struct ui_enginefuncs_s
+ 	const char *(*pfnGetModeString)( int vid_mode );
+ 	int	(*COM_SaveFile)( const char *filename, const void *data, int len );
+ 	int	(*COM_RemoveFile)( const char *filepath );
++
++	// returns non-zero when keyboard input is currently directed to the console
++	int	(*pfnIsConsoleActive)( void );
+ } ui_enginefuncs_t;
+ 
+ typedef struct
 diff --git a/engine/platform/platform.h b/engine/platform/platform.h
 index 204418f7..9b148f5a 100644
 --- a/engine/platform/platform.h
