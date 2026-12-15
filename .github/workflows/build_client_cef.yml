@@ -46,6 +46,10 @@ jobs:
         working-directory: cs16
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_cef_motd.patch
 
+      - name: Apply MainUI console input patch
+        working-directory: cs16/3rdparty/mainui_cpp
+        run: git apply --ignore-whitespace --whitespace=nowarn ../../../../mypatch/mainui_console_keydest.patch
+
       - name: Apply the Steam main menu patch (only if cs16_steam_gamemenu.patch is in this repository)
         working-directory: cs16
         # the main menu as in the Steam version (menu library); without the file the menu stays as it is
