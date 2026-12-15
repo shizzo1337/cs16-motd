@@ -997,7 +997,8 @@ index c7b35c5..3b6dae4 100644
 +		if( !Q_stricmp( c->names[i], name ))
 +			return;
 +
-+	// sorted, the first "max" of them+	for( i = 0; i < c->count; i++ )
++	// sorted, the first "max" of them
++	for( i = 0; i < c->count; i++ )
 +		if( Q_stricmp( name, c->names[i] ) < 0 )
 +			break;
 +
