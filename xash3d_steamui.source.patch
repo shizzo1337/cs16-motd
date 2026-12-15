@@ -1819,7 +1819,6 @@ index 0000000..a39a0b2
 +
 +#endif // STEAMUI_INT_H
 diff --git a/engine/client/input/input.c b/engine/client/input/input.c
-index 712a86e..712a86e 100644
 --- a/engine/client/input/input.c
 +++ b/engine/client/input/input.c
 @@ -189,3 +189,6 @@ void IN_ToggleClientMouse( int newstate, int oldstate )
