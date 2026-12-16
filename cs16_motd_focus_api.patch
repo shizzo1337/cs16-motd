@@ -6,6 +6,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  typedef cmdalias_t*				(*pfnEngSrc_pfnGetAliases_t)		( void );
  typedef void					(*pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef int							(*pfnEngSrc_pfnFilteredClientCmd_t) 	( char *szCmdString );
++typedef void							(*pfnEngSrc_pfnSetKeyDestGame_t)( void );
  
  // Pointers to the exported engine functions themselves
  typedef struct cl_enginefuncs_s
