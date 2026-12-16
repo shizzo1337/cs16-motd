@@ -1953,3 +1953,37 @@ index 00000000..a39a0b2d
 +#endif
 +
 +#endif // STEAMUI_INT_H
+
+diff --git a/engine/cdll_int.h b/engine/cdll_int.h
+--- a/engine/cdll_int.h
++++ b/engine/cdll_int.h
+@@ -306,5 +306,6 @@
+ 	cmdalias_t	*(*pfnGetAliases)( void );
+ 	void		(*pfnVguiWrap2_GetMouseDelta)( int *x, int *y );
+ 
+ 	// added in 2019 update, not documented yet
+ 	int		(*pfnFilteredClientCmd)( const char *cmd );
++	void		(*pfnSetKeyDestGame)( void );
+ } cl_enginefunc_t;
+diff --git a/engine/client/dll_int/cl_game.c b/engine/client/dll_int/cl_game.c
+--- a/engine/client/dll_int/cl_game.c
++++ b/engine/client/dll_int/cl_game.c
+@@ -1841,5 +1841,11 @@
+ 	Cbuf_AddFilteredText( szCmdString );
+ 	Cbuf_AddFilteredText( "\n" );
+ 
+ 	return 1;
+ }
++
++static void GAME_EXPORT pfnSetKeyDestGame( void )
++{
++	Key_SetKeyDest( key_game );
++}
+@@ -3888,5 +3888,6 @@
+ 	pfnGetAppID,
+ 	Cmd_AliasGetList,
+ 	pfnVguiWrap2_GetMouseDelta,
+-	pfnFilteredClientCmd
++	pfnFilteredClientCmd,
++	pfnSetKeyDestGame
+ };
