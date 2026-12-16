@@ -48,6 +48,17 @@ jobs:
         working-directory: cs16
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_cef_motd.patch
 
+      - name: Diagnose key-destination API patch context
+        working-directory: cs16
+        run: |
+          echo '--- APIProxy engine source callback area ---'
+          grep -n -B 8 -A 12 'pfnFilteredClientCmd' engine/APIProxy.h || true
+          echo '--- APIProxy engine destination callback area ---'
+          grep -n -B 8 -A 12 'pfnEngDst_pfnFilteredClientCmd' engine/APIProxy.h || true
+          echo '--- Engine destination wrapper area ---'
+          grep -n -B 8 -A 8 'RecEnghudFilteredClientCmd' engine/cdll_int.h || true
+          echo '--- MOTD activation call in generated client source ---'
+          grep -n -B 5 -A 8 'g_motd_input.Open' cl_dll/chrome/chrome_host.cpp || true
       - name: Apply MOTD key-destination API patch
         working-directory: cs16
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_motd_focus_api.patch
