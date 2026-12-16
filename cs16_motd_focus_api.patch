@@ -1,10 +1,7 @@
 diff --git a/engine/APIProxy.h b/engine/APIProxy.h
 --- a/engine/APIProxy.h
 +++ b/engine/APIProxy.h
-@@ -353,4 +353,5 @@
- typedef int							(*pfnEngSrc_pfnGetAppID_t)			( void );
- typedef cmdalias_t*				(*pfnEngSrc_pfnGetAliases_t)		( void );
- typedef void					(*pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
+@@ -356,1 +356,2 @@
  typedef int							(*pfnEngSrc_pfnFilteredClientCmd_t) 	( char *szCmdString );
 +typedef void							(*pfnEngSrc_pfnSetKeyDestGame_t)( void );
 @@ -493,4 +494,5 @@
