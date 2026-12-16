@@ -61,7 +61,7 @@ jobs:
           grep -n -B 5 -A 8 'g_motd_input.Open' cl_dll/chrome/chrome_host.cpp || true
       - name: Apply MOTD key-destination API patch
         working-directory: cs16
-        run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_motd_focus_api.patch
+        run: python ../mypatch/apply_motd_keydest_api.py
 
       - name: Apply MainUI console input patch
         working-directory: cs16/3rdparty/mainui_cpp
