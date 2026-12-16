@@ -20,9 +20,11 @@ if "static void GAME_EXPORT pfnSetKeyDestGame" not in text:
 
 lines = text.splitlines()
 matches = [i for i, line in enumerate(lines) if line.strip().rstrip(",") == "pfnFilteredClientCmd"]
-if len(matches) != 1:
-    raise SystemExit(f"expected one pfnFilteredClientCmd export-table entry, found {len(matches)}")
-i = matches[0]
+print("pfnFilteredClientCmd candidate lines:", [i + 1 for i in matches])
+table_matches = [i for i in matches if any(lines[j].strip() == "};" for j in range(i + 1, min(i + 5, len(lines))))]
+if len(table_matches) != 1:
+    raise SystemExit(f"expected one export-table entry followed by a struct terminator, found {len(table_matches)}")
+i = table_matches[0]
 if i + 1 >= len(lines) or lines[i + 1].strip() != "pfnSetKeyDestGame":
     indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
     lines[i] = indent + "pfnFilteredClientCmd,"
