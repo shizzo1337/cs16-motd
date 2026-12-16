@@ -1,3 +1,15 @@
+diff --git a/engine/cdll_int.h b/engine/cdll_int.h
+index 5134a316..29c50022 100644
+--- a/engine/cdll_int.h
++++ b/engine/cdll_int.h
+@@ -307,6 +307,7 @@ typedef struct cl_enginefuncs_s
+ 
+ 	// added in 2019 update, not documented yet
+ 	int		(*pfnFilteredClientCmd)( const char *cmd );
++	void		(*pfnSetKeyDestGame)( void );
+ } cl_enginefunc_t;
+ 
+ #define CLDLL_INTERFACE_VERSION	7
 diff --git a/engine/client/cl_demo.c b/engine/client/cl_demo.c
 index 8c7f9b11..5546e645 100644
 --- a/engine/client/cl_demo.c
@@ -1090,6 +1102,30 @@ index 8afd70bd..98e9d0bd 100644
 +	Mem_Free( c );
 +	return count;
 +}
+diff --git a/engine/client/dll_int/cl_game.c b/engine/client/dll_int/cl_game.c
+index 522373f5..958da65d 100644
+--- a/engine/client/dll_int/cl_game.c
++++ b/engine/client/dll_int/cl_game.c
+@@ -3888,7 +3888,8 @@ static cl_enginefunc_t gEngfuncs =
+ 	pfnGetAppID,
+ 	Cmd_AliasGetList,
+ 	pfnVguiWrap2_GetMouseDelta,
+-	pfnFilteredClientCmd
++	pfnFilteredClientCmd,
++	pfnSetKeyDestGame
+ };
+ 
+ void CL_UnloadProgs( void )
+@@ -4173,3 +4174,9 @@ qboolean CL_LoadProgs( const char *name )
+ 
+ 	return true;
+ }
++
++static void GAME_EXPORT pfnSetKeyDestGame( void )
++{
++	Key_SetKeyDest( key_game );
++}
++
 diff --git a/engine/client/dll_int/cl_gameui.c b/engine/client/dll_int/cl_gameui.c
 index 57b4dadf..a158fabb 100644
 --- a/engine/client/dll_int/cl_gameui.c
@@ -1953,27 +1989,3 @@ index 00000000..a39a0b2d
 +#endif
 +
 +#endif // STEAMUI_INT_H
-
-diff --git a/engine/cdll_int.h b/engine/cdll_int.h
---- a/engine/cdll_int.h
-+++ b/engine/cdll_int.h
-@@ -309,2 +309,3 @@
- 	int		(*pfnFilteredClientCmd)( const char *cmd );
-+	void		(*pfnSetKeyDestGame)( void );
- } cl_enginefunc_t;
-diff --git a/engine/client/dll_int/cl_game.c b/engine/client/dll_int/cl_game.c
---- a/engine/client/dll_int/cl_game.c
-+++ b/engine/client/dll_int/cl_game.c
-@@ -1845,1 +1845,7 @@
- }
-+
-+static void GAME_EXPORT pfnSetKeyDestGame( void )
-+{
-+	Key_SetKeyDest( key_game );
-+}
-+
-@@ -3891,2 +3891,3 @@
--	pfnFilteredClientCmd
-+	pfnFilteredClientCmd,
-+	pfnSetKeyDestGame
- };
