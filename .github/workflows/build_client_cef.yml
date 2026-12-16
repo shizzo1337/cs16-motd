@@ -47,6 +47,10 @@ jobs:
         working-directory: cs16
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_cef_motd.patch
 
+      - name: Apply MOTD key-destination API patch
+        working-directory: cs16
+        run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/cs16_motd_focus_api.patch
+
       - name: Apply MainUI console input patch
         working-directory: cs16/3rdparty/mainui_cpp
         run: git apply --ignore-whitespace --whitespace=nowarn ../../../mypatch/mainui_console_keydest.patch
