@@ -7,7 +7,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  typedef void					(*pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef int							(*pfnEngSrc_pfnFilteredClientCmd_t) 	( char *szCmdString );
 +typedef void							(*pfnEngSrc_pfnSetKeyDestGame_t)( void );
-@@ -492,4 +493,5 @@
+@@ -493,4 +494,5 @@
  	pfnEngSrc_pfnGetAliases_t				pfnGetAliasList;
  	pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t pfnVguiWrap2_GetMouseDelta;
  	pfnEngSrc_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
@@ -18,7 +18,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  typedef void	(*pfnEngDst_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef void	(*pfnEngDst_pfnFilteredClientCmd_t )	( char ** );
 +typedef void	(*pfnEngDst_pfnSetKeyDestGame_t)( void );
-@@ -740,4 +742,5 @@
+@@ -741,4 +744,5 @@
  	pfnEngDst_pfnGetAliases_t				pfnGetAliasList;
  	pfnEngDst_pfnVguiWrap2_GetMouseDelta_t	pfnVguiWrap2_GetMouseDelta;
  	pfnEngDst_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
