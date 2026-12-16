@@ -1,34 +1,64 @@
 diff --git a/engine/APIProxy.h b/engine/APIProxy.h
 --- a/engine/APIProxy.h
 +++ b/engine/APIProxy.h
-@@ -356,1 +356,2 @@
+@@ -353,6 +353,7 @@
+ typedef int						(*pfnEngSrc_pfnGetAppID_t)			( void );
+ typedef cmdalias_t*				(*pfnEngSrc_pfnGetAliases_t)		( void );
+ typedef void					(*pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef int							(*pfnEngSrc_pfnFilteredClientCmd_t) 	( char *szCmdString );
-+typedef void							(*pfnEngSrc_pfnSetKeyDestGame_t)( void );
-@@ -495,2 +496,3 @@
+ 
+ // Pointers to the exported engine functions themselves
+ typedef struct cl_enginefuncs_s
+@@ -492,5 +493,6 @@
+ 	pfnEngSrc_pfnGetAppID_t				pfnGetAppID;
+ 	pfnEngSrc_pfnGetAliases_t				pfnGetAliasList;
+ 	pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t pfnVguiWrap2_GetMouseDelta;
  	pfnEngSrc_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
 +	pfnEngSrc_pfnSetKeyDestGame_t			pfnSetKeyDestGame;
  } cl_enginefunc_t;
-@@ -615,1 +617,2 @@
+@@ -612,5 +614,6 @@
+ typedef void	(*pfnEngDst_pfnGetAppID_t )				( void );
+ typedef void	(*pfnEngDst_pfnGetAliases_t )				( void );
+ typedef void	(*pfnEngDst_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef void	(*pfnEngDst_pfnFilteredClientCmd_t )	( char ** );
 +typedef void	(*pfnEngDst_pfnSetKeyDestGame_t)( void );
-@@ -743,2 +746,3 @@
+ 
+ 
+@@ -740,5 +743,6 @@
+ 	pfnEngDst_pfnGetAppID_t					pfnGetAppID;
+ 	pfnEngDst_pfnGetAliases_t				pfnGetAliasList;
+ 	pfnEngDst_pfnVguiWrap2_GetMouseDelta_t	pfnVguiWrap2_GetMouseDelta;
  	pfnEngDst_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
 +	pfnEngDst_pfnSetKeyDestGame_t			pfnSetKeyDestGame;
  } cl_enginefunc_dst_t;
 diff --git a/engine/cdll_int.h b/engine/cdll_int.h
 --- a/engine/cdll_int.h
 +++ b/engine/cdll_int.h
-@@ -196,1 +196,2 @@
+@@ -193,6 +193,7 @@
+ #define RecEnghudHookUserMsg(a, b)			(g_engdstAddrs.pfnHookUserMsg(&a, &b))
+ #define RecEnghudServerCmd(a)				(g_engdstAddrs.pfnServerCmd(&a))
+ #define RecEnghudClientCmd(a)				(g_engdstAddrs.pfnClientCmd(&a))
  #define RecEnghudFilteredClientCmd(a)		(g_engdstAddrs.pfnFilteredClientCmd(&a))
 +#define RecEngSetKeyDestGame()				(g_engdstAddrs.pfnSetKeyDestGame())
-@@ -414,2 +415,3 @@
+ #define RecEngPrimeMusicStream(a, b)	(g_engdstAddrs.pfnPrimeMusicStream(&a, &b))
+ #define RecEnghudGetPlayerInfo(a, b)		(g_engdstAddrs.pfnGetPlayerInfo(&a, &b))
+@@ -411,5 +412,6 @@
+ 	(pfnEngDst_pfnGetAppID_t)					NullDst, \
+ 	(pfnEngDst_pfnGetAliases_t)				NullDst, \
+ 	(pfnEngDst_pfnVguiWrap2_GetMouseDelta_t)		NullDst, \
  	(pfnEngDst_pfnFilteredClientCmd_t)				NullDst, \
 +	(pfnEngDst_pfnSetKeyDestGame_t)				NullDst, \
  };
 diff --git a/cl_dll/chrome/chrome_host.cpp b/cl_dll/chrome/chrome_host.cpp
 --- a/cl_dll/chrome/chrome_host.cpp
 +++ b/cl_dll/chrome/chrome_host.cpp
-@@ -686,1 +686,3 @@
+@@ -684,7 +684,9 @@
+ 	g_motd_shown_at = std::chrono::steady_clock::now();
+ 
+ 	const RenderExtents ext = VisibleRenderExtents();
  	g_motd_input.Open( ext.w, ext.h );
 +	if( gEngfuncs.pfnSetKeyDestGame )
 +		gEngfuncs.pfnSetKeyDestGame();
+ 
+ 	ClientTexture::Note( "motd shown", 0, "" );
+ 	gEngfuncs.Con_Printf( "[motd] shown: mouse and keyboard work in the window, ENTER / OK button / cl_motd_close close it\n" );
