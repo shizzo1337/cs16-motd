@@ -6,6 +6,7 @@ on:
     branches:
       - automation/xash3d-steamui-master-adaptation
       - diagnostics/motd-mouse-input
+      - diagnostics/motd-reopen-keydest-fix
 
 jobs:
   build:
