@@ -11,7 +11,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  // Pointers to the exported engine functions themselves
  typedef struct cl_enginefuncs_s
 @@ -492,5 +493,6 @@
- 	pfnEngSrc_pfnGetAppID_t				pfnGetAppID;
+ 	pfnEngSrc_pfnGetAppID_t					pfnGetAppID;
  	pfnEngSrc_pfnGetAliases_t				pfnGetAliasList;
  	pfnEngSrc_pfnVguiWrap2_GetMouseDelta_t pfnVguiWrap2_GetMouseDelta;
  	pfnEngSrc_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
@@ -26,7 +26,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  
  
 @@ -740,5 +743,6 @@
- 	pfnEngDst_pfnGetAppID_t					pfnGetAppID;
+ 	pfnEngDst_pfnGetAppID_t						pfnGetAppID;
  	pfnEngDst_pfnGetAliases_t				pfnGetAliasList;
  	pfnEngDst_pfnVguiWrap2_GetMouseDelta_t	pfnVguiWrap2_GetMouseDelta;
  	pfnEngDst_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
@@ -44,8 +44,8 @@ diff --git a/engine/cdll_int.h b/engine/cdll_int.h
  #define RecEngPrimeMusicStream(a, b)	(g_engdstAddrs.pfnPrimeMusicStream(&a, &b))
  #define RecEnghudGetPlayerInfo(a, b)		(g_engdstAddrs.pfnGetPlayerInfo(&a, &b))
 @@ -411,5 +412,6 @@
- 	(pfnEngDst_pfnGetAppID_t)					NullDst, \
- 	(pfnEngDst_pfnGetAliases_t)				NullDst, \
+ 	(pfnEngDst_pfnGetAppID_t)						NullDst, \
+ 	(pfnEngDst_pfnGetAliases_t)					NullDst, \
  	(pfnEngDst_pfnVguiWrap2_GetMouseDelta_t)		NullDst, \
  	(pfnEngDst_pfnFilteredClientCmd_t)				NullDst, \
 +	(pfnEngDst_pfnSetKeyDestGame_t)				NullDst, \
