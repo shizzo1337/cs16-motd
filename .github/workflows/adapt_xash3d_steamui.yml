@@ -56,6 +56,10 @@ jobs:
             git apply --unidiff-zero --whitespace=nowarn "${GITHUB_WORKSPACE}/patch-repo/xash3d_mouse_diagnostics.patch" >> "$RESULT/apply.stdout.txt" 2>> "$RESULT/apply.stderr.txt"
             APPLY_RC=$?
           fi
+          if [ "$APPLY_RC" -eq 0 ]; then
+            git apply --3way --whitespace=nowarn "${GITHUB_WORKSPACE}/patch-repo/xash3d_motd_focus_api.patch" >> "$RESULT/apply.stdout.txt" 2>> "$RESULT/apply.stderr.txt"
+            APPLY_RC=$?
+          fi
           echo "git apply --3way exit code: $APPLY_RC" >> "$RESULT/adaptation-report.txt"
 
           git status --short > "$RESULT/git-status.txt"
