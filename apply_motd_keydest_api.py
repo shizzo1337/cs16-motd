@@ -35,6 +35,6 @@ if not has(proxy, "RecEngSetKeyDestGame"):
     insert_after(proxy, lambda s: "RecEnghudFilteredClientCmd(a)" in s,
                  "#define RecEngSetKeyDestGame() (g_engdstAddrs.pfnSetKeyDestGame())")
     insert_after(proxy, lambda s: "(pfnEngDst_pfnFilteredClientCmd_t)" in s and "NullDst" in s,
-                 "(pfnEngDst_pfnSetKeyDestGame_t) NullDst, \\")
+                 "(pfnEngDst_pfnSetKeyDestGame_t) NullDst, " + chr(92))
 
 print("MOTD key-destination API bridge applied")
