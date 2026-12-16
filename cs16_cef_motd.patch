@@ -1043,7 +1043,7 @@ new file mode 100644
 index 0000000..4af0ce4
 --- /dev/null
 +++ b/cl_dll/chrome/chrome_host.cpp
-@@ -0,0 +1,757 @@
+@@ -0,0 +1,759 @@
 +#include "chrome_host.h"
 +#include "chrome_backend.h"
 +#include "chrome_debug.h"
@@ -1730,6 +1730,8 @@ index 0000000..4af0ce4
 +
 +	const RenderExtents ext = VisibleRenderExtents();
 +	g_motd_input.Open( ext.w, ext.h );
++	// A previous connection/menu may have left key_dest at key_menu; MOTD needs game input routing.
++	gEngfuncs.pfnSetKeyDestGame();
 +
 +	ClientTexture::Note( "motd shown", 0, "" );
 +	gEngfuncs.Con_Printf( "[motd] shown: mouse and keyboard work in the window, ENTER / OK button / cl_motd_close close it\n" );
