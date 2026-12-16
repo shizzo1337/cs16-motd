@@ -19,7 +19,7 @@ if "static void GAME_EXPORT pfnSetKeyDestGame" not in text:
     text = text[:end] + implementation + text[end:]
 
 lines = text.splitlines()
-matches = [i for i, line in enumerate(lines) if line.strip() == "pfnFilteredClientCmd"]
+matches = [i for i, line in enumerate(lines) if line.strip().rstrip(",") == "pfnFilteredClientCmd"]
 if len(matches) != 1:
     raise SystemExit(f"expected one pfnFilteredClientCmd export-table entry, found {len(matches)}")
 i = matches[0]
