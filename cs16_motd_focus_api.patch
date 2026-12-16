@@ -13,7 +13,7 @@ diff --git a/engine/APIProxy.h b/engine/APIProxy.h
  	pfnEngSrc_pfnFilteredClientCmd_t		pfnFilteredClientCmd;
 +	pfnEngSrc_pfnSetKeyDestGame_t			pfnSetKeyDestGame;
  } cl_enginefunc_t;
-@@ -612,4 +613,5 @@
+@@ -612,3 +613,4 @@
  typedef void	(*pfnEngDst_pfnGetAliases_t )				( void );
  typedef void	(*pfnEngDst_pfnVguiWrap2_GetMouseDelta_t) ( int *x, int *y );
  typedef void	(*pfnEngDst_pfnFilteredClientCmd_t )	( char ** );
