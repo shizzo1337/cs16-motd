@@ -76,6 +76,13 @@ jobs:
           }
           Write-Host "unzip is available at $($unzip.Source)"
 
+      - name: Diagnose key-destination callback insertion point
+        working-directory: xash
+        run: |
+          echo '--- client engine function export context ---'
+          sed -n '1828,1860p' engine/client/dll_int/cl_game.c
+          echo '--- existing key destination references ---'
+          grep -n -B 4 -A 6 'Key_SetKeyDest' engine/client/dll_int/cl_game.c || true
       - name: Apply the patch (the console and the loading window of the menu, see the README)
         working-directory: xash
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/xash3d_steamui.patch
