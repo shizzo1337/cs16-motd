@@ -39,13 +39,3 @@ diff --git a/engine/cdll_int.h b/engine/cdll_int.h
  	(pfnEngDst_pfnFilteredClientCmd_t)				NullDst, \
 +	(pfnEngDst_pfnSetKeyDestGame_t)				NullDst, \
  };
-diff --git a/cl_dll/chrome/chrome_host.cpp b/cl_dll/chrome/chrome_host.cpp
---- a/cl_dll/chrome/chrome_host.cpp
-+++ b/cl_dll/chrome/chrome_host.cpp
-@@ -685,4 +685,6 @@
- 	const RenderExtents ext = VisibleRenderExtents();
- 	g_motd_input.Open( ext.w, ext.h );
-+	if( gEngfuncs.pfnSetKeyDestGame )
-+		gEngfuncs.pfnSetKeyDestGame();
- 
- 	ClientTexture::Note( "motd shown", 0, "" );
