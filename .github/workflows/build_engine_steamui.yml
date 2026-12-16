@@ -87,6 +87,10 @@ jobs:
         working-directory: xash
         run: git apply --ignore-whitespace --whitespace=nowarn ../mypatch/xash3d_steamui.patch
 
+      - name: Apply MOTD key-destination callback implementation
+        working-directory: xash
+        run: python ../mypatch/apply_engine_keydest_callback.py
+
       - name: Install dependencies (the script of the engine - SDL2, YY-Thunks for 32-bit, FFmpeg)
         working-directory: xash
         run: GITHUB_WORKSPACE="$PWD" bash scripts/gha/deps_win32.sh
