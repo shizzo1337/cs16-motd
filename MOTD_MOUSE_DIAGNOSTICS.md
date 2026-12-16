@@ -1,6 +1,14 @@
 # MOTD mouse/input diagnostics
 
-This branch restores the diagnostic-only instrumentation for the MOTD mouse/focus issue. It does not change input routing, key destinations, mouse capture, or focus behavior.
+This branch keeps the MOTD input diagnostics and adds a focused fix for reopening the embedded MOTD after reconnecting. The fix explicitly returns the engine input destination to `key_game` whenever the CEF MOTD is shown.
+
+## What the fix changes
+
+`Chrome::ShowMotd()` previously opened/reset the MOTD input state without changing the engine key destination. Xash3D dispatches `IN_ClientLookEvent()` and client mouse-button events only while `key_dest == key_game`; if a previous menu left `key_dest == key_menu`, the MOTD was visible but received no mouse input.
+
+The client now calls the new `pfnSetKeyDestGame` engine callback after opening the MOTD input state. The callback delegates to `Key_SetKeyDest(key_game)`, so the normal engine transition also reactivates mouse input. Closing the MOTD leaves the game in `key_game`, which is the expected state after dismissing an in-game server MOTD.
+
+The callback is appended to the engine/client function table and is built into both sides by the patch workflows. `main` is not modified.
 
 ## Enable engine diagnostics
 
@@ -40,6 +48,4 @@ Use the previously identified failing sequence:
 - `[motd-input] enqueue` but no `[cef-input] dispatch`: investigate the browser input queue/pump.
 - `[cef-input] dispatch` appears but the page does not react: investigate CEF focus, hit-testing, and page-side handling.
 
-Save the complete console log from before connecting until after the failed MOTD interaction.
-
-The diagnostic engine patch is built separately from the SteamUI base patch and is included in the generated `xash3d_steamui.patch`. Do not apply a behavioral fix until the failing boundary is visible in the log.
+Save the complete console log from before connecting until after the MOTD interaction. After rebuilding, the successful second opening should show a transition to `key_dest=1`, `IN_ActivateMouse`, `mouseactive=1`, followed by `[motd-input] look` and `[cef-input] dispatch` when the mouse moves.
